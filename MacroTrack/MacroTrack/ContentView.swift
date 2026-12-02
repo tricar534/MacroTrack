@@ -46,7 +46,8 @@ struct ContentView: View {
                 }
                 .tag(2)
             
-            WeightView()
+            // Pass the shared WeightViewModel into the Weight Tracker
+            WeightView(weightViewModel: weightViewModel)
                 .tabItem {
                     Label("Weight", systemImage: "scalemass")
                 }

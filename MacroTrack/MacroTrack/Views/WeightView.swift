@@ -9,10 +9,11 @@ import SwiftUI
 
 struct WeightView: View {
     
-    @State var currentWeight: Double = 222.2
-    @State var weightInput: String = ""
-    
-    let goalWeight = 200.0
+    // Access the shared WeightViewModel from ContentView
+    @ObservedObject var weightViewModel: WeightViewModel
+
+    // Store the weight entered by the user
+    @State private var weightInput: String = ""
     
     var body: some View {
         ScrollView{
@@ -29,9 +30,21 @@ struct WeightView: View {
                         Text("Current weight")
                             .font(.subheadline)
                         
-                        Text("\(currentWeight, specifier: "%.1f") lbs")
-                            .font(.title2)
-                            .bold()
+                        // Display the most recently recorded weight
+                        if let currentWeight = weightViewModel.currentWeight {
+
+                            Text("\(currentWeight, specifier: "%.1f") lbs")
+                                .font(.title2)
+                                .bold()
+
+                        } else {
+
+                            // Display this when the user has no saved weights
+                            Text("-- lbs")
+                                .font(.title2)
+                                .bold()
+                        }
+                        
                     }
                     .frame(maxWidth: .infinity)
                     .padding()
@@ -44,7 +57,8 @@ struct WeightView: View {
                         Text("Goal weight")
                             .font(.subheadline)
                         
-                        Text("\(goalWeight, specifier: "%.1f") lbs")
+                        // Display the goal weight from WeightViewModel
+                        Text("\(weightViewModel.goalWeight, specifier: "%.1f") lbs")
                             .font(.title2)
                             .bold()
                     }
@@ -65,14 +79,23 @@ struct WeightView: View {
                         .keyboardType(.decimalPad)
                     
                     Button("Save weight") {
+
+                        // Convert the text input into a valid number
                         if let newWeight = Double(weightInput),
-                            newWeight > 0 {
-                            currentWeight = newWeight
+                           newWeight > 0 {
+
+                            // Add the new measurement to the user's weight history
+                            // The ViewModel automatically saves the updated history
+                            weightViewModel.addWeight(newWeight)
+
+                            // Clear the text field after saving
                             weightInput = ""
                         }
                     }
                     .buttonStyle(.borderedProminent)
-                    .tint(.green)
+                    
+                    // Use a softer, darker green for the Save button
+                    .tint(Color(red: 0.18, green: 0.45, blue: 0.32))
                 }
                 .buttonStyle(.borderedProminent)
                 .frame(maxWidth: .infinity)
@@ -106,5 +129,6 @@ struct WeightView: View {
 }
 
 #Preview {
-    WeightView()
+    // Create a temporary ViewModel for the Xcode preview
+    WeightView(weightViewModel: WeightViewModel())
 }
