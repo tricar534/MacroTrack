@@ -143,6 +143,21 @@ struct FoodLogView: View {
                                    // Calculated calories for the food
                                    Text("\(food.calories, specifier: "%.0f") cal")
                                }
+                               // Allow the user to swipe left on a logged food
+                               .swipeActions(edge: .trailing) {
+
+                                   // Display a red Delete button
+                                   Button(role: .destructive) {
+
+                                       // Delete this specific food using its UUID
+                                       foodLogViewModel.deleteFood(food.id)
+
+                                   } label: {
+
+                                       // Show the Delete label and trash icon
+                                       Label("Delete", systemImage: "trash")
+                                   }
+                               }
                            }
                         }
                     } header: {
@@ -190,6 +205,22 @@ struct FoodLogView: View {
                                    // Display the food's calculated calories
                                    Text("\(food.calories, specifier: "%.0f") cal")
                                }
+                                // Allow the user to swipe left on a logged food
+                                .swipeActions(edge: .trailing) {
+
+                                    // Display a red Delete button
+                                    Button(role: .destructive) {
+
+                                        // Delete this specific food using its UUID
+                                        foodLogViewModel.deleteFood(food.id)
+
+                                    } label: {
+
+                                        // Show the Delete label and trash icon
+                                        Label("Delete", systemImage: "trash")
+                                    }
+                                }
+                                
                             }
                         }
                     } header: {
@@ -235,6 +266,21 @@ struct FoodLogView: View {
 
                                     // Display calories calculated from USDA nutrition
                                     Text("\(food.calories, specifier: "%.0f") cal")
+                                }
+                                // Allow the user to swipe left on a logged food
+                                .swipeActions(edge: .trailing) {
+
+                                    // Display a red Delete button
+                                    Button(role: .destructive) {
+
+                                        // Delete this specific food using its UUID
+                                        foodLogViewModel.deleteFood(food.id)
+
+                                    } label: {
+
+                                        // Show the Delete label and trash icon
+                                        Label("Delete", systemImage: "trash")
+                                    }
                                 }
                             }
                         }
