@@ -15,6 +15,9 @@ struct WeightView: View {
     // Store the weight entered by the user
     @State private var weightInput: String = ""
     
+    // Store the selected date for the weight measurement
+    @State private var selectedDate = Date()
+    
     // Track the selected time period for the weight chart
     @State private var selectedPeriod = "Week"
 
@@ -94,6 +97,14 @@ struct WeightView: View {
                         .textFieldStyle(.roundedBorder)
                         .keyboardType(.decimalPad)
                     
+                    // Allow users to select the date of their measurement
+                    DatePicker(
+                        "Date",
+                        selection: $selectedDate,
+                        in: ...Date(),
+                        displayedComponents: .date
+                    )
+                    
                     Button("Save weight") {
 
                         // Only accept positive, finite weights below 1000 lbs
@@ -102,12 +113,14 @@ struct WeightView: View {
                            newWeight < 1000,
                            newWeight.isFinite {
 
-                            // Add the new measurement to the user's weight history
-                            // The ViewModel automatically saves the updated history
-                            weightViewModel.addWeight(newWeight)
+                            // Save the weight with the selected measurement date
+                            weightViewModel.addWeight(newWeight, date: selectedDate)
 
-                            // Clear the text field after saving
+                            // Clear the input after saving
                             weightInput = ""
+
+                            // Reset the DatePicker to today's date
+                            selectedDate = Date()
                         }
                     }
                     .buttonStyle(.borderedProminent)

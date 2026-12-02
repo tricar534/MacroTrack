@@ -37,19 +37,24 @@ class WeightViewModel: ObservableObject {
         return weightEntries.last?.weight
     }
 
-    // Add a new weight measurement
-    func addWeight(_ weight: Double) {
+    // Add a weight measurement using the selected date
+    func addWeight(_ weight: Double, date: Date) {
 
-        // Create an entry with today's date
+        // Create a new weight entry
         let newEntry = WeightEntry(
-            date: Date(),
+            date: date,
             weight: weight
         )
 
-        // Add it to the weight history
+        // Add the entry to weight history
         weightEntries.append(newEntry)
-        
-        // Save the updated weight history
+
+        // Sort measurements from oldest to newest
+        weightEntries.sort { firstEntry, secondEntry in
+            firstEntry.date < secondEntry.date
+        }
+
+        // Save the updated history
         saveWeightEntries()
     }
 
