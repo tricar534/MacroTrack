@@ -90,9 +90,10 @@ struct WeightView: View {
                     
                     Button("Save weight") {
 
-                        // Convert the text input into a valid number
+                        // Only accept positive, finite weight measurements
                         if let newWeight = Double(weightInput),
-                           newWeight > 0 {
+                           newWeight > 0,
+                           newWeight.isFinite {
 
                             // Add the new measurement to the user's weight history
                             // The ViewModel automatically saves the updated history
