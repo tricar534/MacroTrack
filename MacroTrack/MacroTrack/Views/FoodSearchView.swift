@@ -59,22 +59,34 @@ struct FoodSearchView: View {
                     .bold()
                     .frame(maxWidth: .infinity)
                 
-                // Search bar
-                TextField("Search for food...", text: $searchFood)
-                    .textFieldStyle(.roundedBorder)
-                    .padding(12)
-                    .background(Color.gray.opacity(0.1))
-                    .cornerRadius(20)
-                    .onSubmit {
-                        performSearch()
-                    }
+                // MARK: - Search Bar
+
+                HStack(spacing: 10) {
+
+                    Image(systemName: "magnifyingglass")
+                        .foregroundStyle(.secondary)
+
+                    TextField("Search for food...", text: $searchFood)
+                        .onSubmit {
+                            performSearch()
+                        }
+                }
+                .padding()
+                .background(Color(.secondarySystemGroupedBackground))
+                .cornerRadius(15)
                 
                 // Search button
-                Button("Search") {
+                Button {
+
                     performSearch()
+
+                } label: {
+
+                    Text("Search")
+                        .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(.green)
+                .tint(Color(red: 0.18, green: 0.45, blue: 0.32))
                 .disabled(viewModel.isLoading)
                 
                 // Search results title
