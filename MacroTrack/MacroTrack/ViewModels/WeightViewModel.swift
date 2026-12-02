@@ -190,6 +190,28 @@ class WeightViewModel: ObservableObject {
             entry.date >= startDate
         }
     }
+    
+    // Calculate the weight change for the selected period
+    func weightChange(period: String) -> Double? {
+
+        // Get the filtered weight measurements
+        let entries = filteredWeightEntries(period: period)
+
+        // At least two measurements are needed
+        if entries.count >= 2 {
+
+            // Get the oldest and newest measurements
+            if let firstEntry = entries.first,
+               let lastEntry = entries.last {
+
+                // Calculate the difference between the two weights
+                return lastEntry.weight - firstEntry.weight
+            }
+        }
+
+        // Return nil if there is not enough data
+        return nil
+    }
 
 }
 

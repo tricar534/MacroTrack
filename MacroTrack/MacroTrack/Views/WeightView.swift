@@ -148,6 +148,34 @@ struct WeightView: View {
                 }
                 .pickerStyle(.segmented)
                 
+                // Weight Change card
+                VStack(spacing: 5) {
+
+                    Text("Weight Change")
+                        .font(.subheadline)
+
+                    // Display weight change for the selected period
+                    if let change = weightViewModel.weightChange(period: selectedPeriod) {
+
+                        Text("\(change, specifier: "%+.1f") lbs")
+                            .font(.title2)
+                            .bold()
+
+                    } else {
+
+                        // Display placeholder when there is not enough data
+                        Text("-- lbs")
+                            .font(.title2)
+                            .bold()
+                    }
+                }
+
+                // Match the existing weight card design
+                .frame(maxWidth: .infinity)
+                .padding()
+                .background(Color.green.opacity(0.1))
+                .cornerRadius(12)
+                
                 // Check if there are measurements within the selected period
                 if weightViewModel.filteredWeightEntries(period: selectedPeriod).isEmpty {
 
