@@ -116,16 +116,39 @@ struct FoodLogView: View {
                     
                     // Lunch Section
                     Section {
-                        if lunchFoods.isEmpty {
+                        
+                        // Check if any foods have been logged for Lunch
+                        if foodLogViewModel.foodsForMeal("Lunch").isEmpty {
                             Text("No foods logged")
                                 .foregroundStyle(.secondary)
                         } else {
                             // Create row for each food
-                            ForEach(lunchFoods) { food in HStack {
-                                Text("\(food.name)")
-                                Spacer()
-                                Text("\(food.calories) cal")
-                            }}
+                            
+                            // Loop through foods assigned to Lunch
+                           ForEach(foodLogViewModel.foodsForMeal("Lunch")) { food in
+
+                               // Display food information horizontally
+                               HStack {
+
+                                   // Display name and quantity vertically
+                                   VStack(alignment: .leading) {
+
+                                       // Logged food name
+                                       Text(food.name)
+
+                                       // Quantity consumed in grams
+                                       Text("\(food.grams, specifier: "%.1f") g")
+                                           .font(.caption)
+                                           .foregroundColor(.secondary)
+                                   }
+
+                                   // Push calories to the right
+                                   Spacer()
+
+                                   // Calculated calories for the food
+                                   Text("\(food.calories, specifier: "%.0f") cal")
+                               }
+                           }
                         }
                     } header: {
                         HStack {
@@ -134,7 +157,8 @@ struct FoodLogView: View {
                                 Spacer()
 
                                 // Breakfast calorie subtotal
-                                Text("\(mealTotal(foods: lunchFoods)) cal")
+                                // Calculate total calories for Lunch using the ViewModel
+                                Text("\(foodLogViewModel.caloriesForMeal("Lunch"), specifier: "%.0f") cal")
                                     .font(.subheadline)
                         }
                     }
