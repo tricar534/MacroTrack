@@ -4,8 +4,8 @@
 //
 //  Created by Tristan carreon on 10/21/26.
 //
-
 import SwiftUI
+import Charts
 
 struct DashboardView: View {
     
@@ -17,17 +17,19 @@ struct DashboardView: View {
     // ContentView owns this value using @State
     @Binding var selectedTab: Int
     
-    // Detect light or dark mode ** IMPLEMENT LATER **
+    // Detect Light or Dark Mode to adjust the background gradient
     @Environment(\.colorScheme) var colorScheme
     
-    // Login information shared with LoginView
-    @AppStorage("isLoggedIn") private var isLoggedIn = false
-    @AppStorage("currentUsername") private var currentUsername = ""
+    // MARK: - Nutrition Properties
     
-    // Get actual calories from FoodLogViewModel
-    // Recalculates when foods are added or deleted
+    // Retrieve total calories from the food log
     var caloriesEaten: Double { return foodLogViewModel.totalCalories }
-    @State private var calorieGoal = 2000.0
+    
+    // Retrieve the current user's saved calorie goal
+    var calorieGoal: Double? { return foodLogViewModel.calorieGoal }
+    
+    // Available meal categories for the calorie chart
+    let meals = ["Breakfast", "Lunch", "Dinner", "Snacks"]
     
     
     var body: some View {
@@ -37,6 +39,7 @@ struct DashboardView: View {
             
             // Gradient background
             ZStack {
+                
                 // Backgound gradient
                 LinearGradient(
                     colors: colorScheme == .dark
@@ -65,47 +68,62 @@ struct DashboardView: View {
                             .font(.title2)
                             .bold()
                         
-                        // Macros info
                         
-                        // Daily calories card
+                        // MARK: - Daily Calorie card
+                        
                         VStack ( alignment: .leading, spacing: 15){
                             Text("Daily Calories")
                                 .font(.headline)
-                            
-                            // Display consumed calories and daily goal
-                            // Round calories to match Food Log
-                            Text("\(caloriesEaten, specifier: "%.0f") / \(calorieGoal, specifier: "%.0f") cal")
-                                .font(.title)
-                                .bold()
-                            
-                            // Tracking bar for calories
-                            ProgressView( value: caloriesEaten, total: calorieGoal )
-                                .tint(caloriesEaten > calorieGoal ? .red : .green)
-                            
-                            // Remaining calories
-                            if caloriesEaten > calorieGoal {
-                                
-                                // Calculate and display calories above daily goal
-                                Text("\(caloriesEaten - calorieGoal, specifier: "%.0f") calories over goal")
-                                    .font(.caption)
-                                    .foregroundStyle(.gray)
-                                
+                            // Check if the user has set a calorie goal
+                            if let goal = calorieGoal, goal > 0 {
+
+                                // Display consumed calories and calorie goal
+                                Text("\(caloriesEaten, specifier: "%.0f") / \(goal, specifier: "%.0f") cal")
+                                    .font(.title)
+                                    .bold()
+
+                                // Display calorie progress
+                                ProgressView(
+                                    value: min(caloriesEaten, goal),
+                                    total: goal
+                                )
+                                .tint(caloriesEaten > goal ? .red : .green)
+
+                                // Display remaining calories or calories over goal
+                                if caloriesEaten > goal {
+
+                                    Text("\(caloriesEaten - goal, specifier: "%.0f") calories over goal")
+                                        .font(.caption)
+                                        .foregroundStyle(.red)
+
+                                } else {
+
+                                    Text("\(goal - caloriesEaten, specifier: "%.0f") calories remaining")
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+
                             } else {
-                                
-                                // Calculate and display calories remaining
-                                Text("\(calorieGoal - caloriesEaten, specifier: "%.0f") calories remaining")
+
+                                // Display consumed calories without a goal
+                                Text("\(caloriesEaten, specifier: "%.0f") / -- cal")
+                                    .font(.title)
+                                    .bold()
+
+                                Text("Set a calorie goal in Settings")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
-                            }
-                            
-                        }
+
+                            } // End if/else
+
+                        } // End Daily Calories VStack
                         .padding()
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .background(.white)
                         .cornerRadius(15)
                         
+                        // MARK: - Macro Cards
                         
-                        // Macros cards
                         HStack (spacing: 12) {
                             
                             // Protein
@@ -158,7 +176,43 @@ struct DashboardView: View {
                             .cornerRadius(15)
                             
                         }
-                        // Recent Foods card
+                        
+                        // MARK: - Comparison Chart Card
+                        
+                        VStack(alignment: .leading, spacing: 15) {
+
+                            Text("Calories by Meal")
+                                .font(.headline)
+
+                            // Display calories for each meal
+                            Chart(meals, id: \.self) { meal in
+
+                                // Create a bar using the total calories for the meal
+                                BarMark(
+                                    x: .value("Meal", meal),
+                                    y: .value("Calories", foodLogViewModel.caloriesForMeal(meal))
+                                )
+                                // Match the existing MacroTrack green color
+                                .foregroundStyle(Color(red: 0.18, green: 0.45, blue: 0.32))
+
+                                // Display the calorie total above each bar
+                                .annotation(position: .top) {
+                                    Text(String(format: "%.0f",
+                                                foodLogViewModel.caloriesForMeal(meal)))
+                                        .font(.caption2)
+                                }
+                            }
+                            .frame(height: 200)
+                        }
+
+                        // Match the existing Dashboard card design
+                        .padding()
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(.white)
+                        .cornerRadius(15)
+                        
+                        // MARK: - Recent Food Card
+                        
                         VStack(alignment: .leading, spacing: 12) {
                             
                             Text("Recent Foods")
@@ -170,9 +224,10 @@ struct DashboardView: View {
                                     .foregroundStyle(.secondary)
                             } else {
                                 
-                                // Display the last 3 logged foods, newest first
+                                // Display the last 4 logged foods, newest first
                                 ForEach(Array(foodLogViewModel.foodEntries.suffix(4).reversed())) { food in
                                     
+                                    // MARK: Content of logged foods
                                     HStack {
                                         
                                         // Display food name and meal
@@ -194,7 +249,8 @@ struct DashboardView: View {
                             // Separate the recent foods from the navigation button
                             Divider()
                             
-                            // Button that opens the full Food Log tab
+                            // MARK: - Button to view food log tab
+  
                             Button {
                                 
                                 // Change selected tab to Food Log (tag 2)
@@ -221,15 +277,6 @@ struct DashboardView: View {
                     
                     // Title nav bar
                     .navigationTitle("MacroTrack")
-                }
-            }
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Log Out") {
-                        // Log out the current user
-                        isLoggedIn = false
-                        currentUsername = ""
-                    }
                 }
             }
         }

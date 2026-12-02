@@ -1,12 +1,15 @@
 import SwiftUI
-import Playgrounds
 
 struct ContentView: View {
     
     // Tracks which tab is currently selected
     @State private var selectedTab = 0
     
+    // Shared ViewModel for food logging and nutrition data
     @StateObject private var foodLogViewModel = FoodLogViewModel()
+    
+    // Shared ViewModel for weight measurements and goals
+    @StateObject private var weightViewModel = WeightViewModel()
     
     // Tracks whether the user is logged in
     @AppStorage("isLoggedIn") private var isLoggedIn = false
@@ -25,6 +28,8 @@ struct ContentView: View {
                 // Connect TabView to our selectedTab variable
                 TabView(selection: $selectedTab) {
             
+            // MARK: - Dashbaord view
+                    
             // Pass the shared Food Log ViewModel to Dashboard
             DashboardView(foodLogViewModel: foodLogViewModel,
                           selectedTab: $selectedTab
@@ -33,27 +38,42 @@ struct ContentView: View {
                     Label("Home", systemImage: "house.fill")
                 }
                 .tag(0)
-            
+
+            // MARK: - Food Search view
+                    
             FoodSearchView(foodLogViewModel: foodLogViewModel)
                 .tabItem{
                     Label("Search", systemImage: "magnifyingglass")
                 }
                 .tag(1)
+                    
+            // MARK: - Food Log view
+                    
             FoodLogView(foodLogViewModel: foodLogViewModel)
                 .tabItem {
                     Label("Food Log", systemImage: "list.bullet")
                 }
                 .tag(2)
             
-            WeightView()
+            // MARK: - Weight view
+                    
+            // Pass the shared WeightViewModel into the Weight Tracker
+            WeightView(weightViewModel: weightViewModel)
                 .tabItem {
                     Label("Weight", systemImage: "scalemass")
                 }
                 .tag(3)
 
-            ProgressScreen()
+            // MARK: - Settings view
+                    
+            // Settings tab
+            SettingsView(
+                weightViewModel: weightViewModel,
+                foodLogViewModel: foodLogViewModel,
+                username: currentUsername
+            )
                 .tabItem {
-                    Label("Progress", systemImage: "chart.bar")
+                    Label("Settings", systemImage: "gearshape")
                 }
                 .tag(4)
 
@@ -67,7 +87,9 @@ struct ContentView: View {
                 )
 
             } else {
-
+                
+                // MARK: - Login view
+                
                 // Display LoginView when logged out
                 LoginView()
 
@@ -84,14 +106,24 @@ struct ContentView: View {
         // Animate changes to login state
         .animation(.easeInOut(duration: 0.50), value: isLoggedIn)
         
-        // Load saved foods when the app opens
+        // Return to the Home tab whenever a user logs in
+        .onChange(of: isLoggedIn) { oldValue, newValue in
+
+            if newValue == true {
+                selectedTab = 0
+            }
+        }
+        
+        // Load saved food and weight data when the app opens
         .onAppear {
             foodLogViewModel.setCurrentUser(currentUsername)
+            weightViewModel.setCurrentUser(currentUsername)
         }
 
-        // Reload foods whenever the logged-in user changes
+        // Reload saved data whenever the logged-in user changes
         .onChange(of: currentUsername) { oldUsername, newUsername in
             foodLogViewModel.setCurrentUser(newUsername)
+            weightViewModel.setCurrentUser(newUsername)
         }
 
     } // End body

@@ -4,15 +4,25 @@
 //
 //  Created by Tristan carreon on 10/21/26.
 //
-
 import SwiftUI
+import Charts
 
 struct WeightView: View {
     
-    @State var currentWeight: Double = 222.2
-    @State var weightInput: String = ""
+    // Access the shared WeightViewModel from ContentView
+    @ObservedObject var weightViewModel: WeightViewModel
+
+    // Store the weight entered by the user
+    @State private var weightInput: String = ""
     
-    let goalWeight = 200.0
+    // Store the selected date for the weight measurement
+    @State private var selectedDate = Date()
+    
+    // Track the selected time period for the weight chart
+    @State private var selectedPeriod = "Week"
+
+    // Available time periods
+    let periods = ["Week", "Month"]
     
     var body: some View {
         ScrollView{
@@ -29,9 +39,21 @@ struct WeightView: View {
                         Text("Current weight")
                             .font(.subheadline)
                         
-                        Text("\(currentWeight, specifier: "%.1f") lbs")
-                            .font(.title2)
-                            .bold()
+                        // Display the most recently recorded weight
+                        if let currentWeight = weightViewModel.currentWeight {
+
+                            Text("\(currentWeight, specifier: "%.1f") lbs")
+                                .font(.title2)
+                                .bold()
+
+                        } else {
+
+                            // Display this when the user has no saved weights
+                            Text("-- lbs")
+                                .font(.title2)
+                                .bold()
+                        }
+                        
                     }
                     .frame(maxWidth: .infinity)
                     .padding()
@@ -44,9 +66,20 @@ struct WeightView: View {
                         Text("Goal weight")
                             .font(.subheadline)
                         
-                        Text("\(goalWeight, specifier: "%.1f") lbs")
-                            .font(.title2)
-                            .bold()
+                        // Display the user's saved goal weight
+                        if let goalWeight = weightViewModel.goalWeight {
+
+                            Text("\(goalWeight, specifier: "%.1f") lbs")
+                                .font(.title2)
+                                .bold()
+
+                        } else {
+
+                            // Display this when the user has not set a goal
+                            Text("-- lbs")
+                                .font(.title2)
+                                .bold()
+                        }
                     }
                     .frame(maxWidth: .infinity)
                     .padding()
@@ -64,39 +97,169 @@ struct WeightView: View {
                         .textFieldStyle(.roundedBorder)
                         .keyboardType(.decimalPad)
                     
+                    // Allow users to select the date of their measurement
+                    DatePicker(
+                        "Date",
+                        selection: $selectedDate,
+                        in: ...Date(),
+                        displayedComponents: .date
+                    )
+                    
                     Button("Save weight") {
+
+                        // Only accept positive, finite weights below 1000 lbs
                         if let newWeight = Double(weightInput),
-                            newWeight > 0 {
-                            currentWeight = newWeight
+                           newWeight > 0,
+                           newWeight < 1000,
+                           newWeight.isFinite {
+
+                            // Save the weight with the selected measurement date
+                            weightViewModel.addWeight(newWeight, date: selectedDate)
+
+                            // Clear the input after saving
                             weightInput = ""
+
+                            // Reset the DatePicker to today's date
+                            selectedDate = Date()
                         }
                     }
                     .buttonStyle(.borderedProminent)
-                    .tint(.green)
+                    
+                    // Use a softer, darker green for the Save button
+                    .tint(Color(red: 0.18, green: 0.45, blue: 0.32))
                 }
-                .buttonStyle(.borderedProminent)
                 .frame(maxWidth: .infinity)
                 .padding()
                 .background(Color.green.opacity(0.1))
                 .cornerRadius(12)
                 
-                // Weight history
-                Text("Weight History")
+                // Weight Progress section
+                Text("Weight Progress")
                     .font(.headline)
+
+                // Allow the user to select a time period
+                Picker("Time Period", selection: $selectedPeriod) {
+
+                    // Display each available time period
+                    ForEach(periods, id: \.self) { period in
+
+                        Text(period)
+                    }
+                }
+                .pickerStyle(.segmented)
                 
-                //Chart placeholder
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(Color.gray.opacity(0.1))
-                    .frame(height: 200)
-                    .overlay{
-                        VStack {
-                            Image(systemName: "chart.line.uptrend.xyaxis")
-                                .font(.largeTitle)
-                            
-                            Text("Chart comming soon")
-                                .foregroundStyle(.secondary)
+                // Weight Change card
+                VStack(spacing: 5) {
+
+                    Text("Weight Change")
+                        .font(.subheadline)
+
+                    // Display weight change for the selected period
+                    if let change = weightViewModel.weightChange(period: selectedPeriod) {
+
+                        Text("\(change, specifier: "%+.1f") lbs")
+                            .font(.title2)
+                            .bold()
+
+                    } else {
+
+                        // Display placeholder when there is not enough data
+                        Text("-- lbs")
+                            .font(.title2)
+                            .bold()
+                    }
+                }
+
+                // Match the existing weight card design
+                .frame(maxWidth: .infinity)
+                .padding()
+                .background(Color.green.opacity(0.1))
+                .cornerRadius(12)
+                
+                // Check if there are measurements within the selected period
+                if weightViewModel.filteredWeightEntries(period: selectedPeriod).isEmpty {
+
+                    Text("No weight data for this period")
+                        .foregroundStyle(.secondary)
+                        .frame(height: 220)
+
+                } else {
+
+                    // Display measurements within the selected time period
+                    Chart(weightViewModel.filteredWeightEntries(period: selectedPeriod)) { entry in
+
+                        // Connect weight measurements using a line
+                        LineMark(
+                            x: .value("Date", entry.date),
+                            y: .value("Weight", entry.weight)
+                        )
+                        .foregroundStyle(.green)
+
+                        // Display a dot for each weight measurement
+                        PointMark(
+                            x: .value("Date", entry.date),
+                            y: .value("Weight", entry.weight)
+                        )
+                        .foregroundStyle(.green)
+
+                        // Display the weight above each dot
+                        .annotation(position: .top) {
+                            Text(String(format: "%.1f", entry.weight))
+                                .font(.caption2)
+                                .foregroundStyle(.primary)
                         }
                     }
+                    .frame(height: 220)
+                }
+                
+                // Weight History
+                Text("Weight History")
+                    .font(.headline)
+
+                // Check if the user has any saved weight measurements
+                if weightViewModel.weightEntries.isEmpty {
+                    // Show a message when there are no measurements
+                    Text("No weight entries yet.")
+                        .foregroundStyle(.secondary)
+                        .padding()
+
+                } else {
+
+                    // Display only the five most recently added weights
+                    ForEach(
+                        Array(weightViewModel.weightEntries.reversed().prefix(5))
+                    ) { entry in
+
+                        HStack {
+
+                            // Display the recorded weight and date
+                            VStack(alignment: .leading, spacing: 5) {
+
+                                Text("\(entry.weight, specifier: "%.1f") lbs")
+                                    .font(.headline)
+
+                                Text(entry.date, format: .dateTime.month(.abbreviated).day().year().hour().minute())
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+
+                            Spacer()
+
+                            // Delete the selected weight measurement
+                            Button {
+                                weightViewModel.deleteWeight(entry.id)
+                            } label: {
+                                Image(systemName: "trash")
+                                    .foregroundStyle(.red)
+                                    .padding(8)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                        .padding()
+                        .background(Color.green.opacity(0.1))
+                        .cornerRadius(12)
+                    }
+                }
 
             }
             .padding()
@@ -106,5 +269,6 @@ struct WeightView: View {
 }
 
 #Preview {
-    WeightView()
+    // Create a temporary ViewModel for the Xcode preview
+    WeightView(weightViewModel: WeightViewModel())
 }

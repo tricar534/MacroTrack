@@ -75,27 +75,6 @@ struct LoginView: View {
                         .fontWeight(.bold)
                         .foregroundStyle(Color(red: 0.12, green: 0.30, blue: 0.26))
 
-                    if isLoggedIn {
-
-                        Text("Welcome, \(currentUsername)!")
-                            .font(.title2)
-                            .fontWeight(.semibold)
-                            .foregroundStyle(.white)
-
-                        Button("Log Out") {
-                            logout()
-                        }
-                        .font(.headline)
-                        .padding()
-                        .frame(maxWidth: .infinity)
-                        .background(.red)
-                        .foregroundStyle(.white)
-                        .clipShape(
-                            RoundedRectangle(cornerRadius: 12)
-                        )
-
-                    } else {
-
                         Picker(
                             "Account Mode",
                             selection: $isRegisterMode
@@ -129,28 +108,41 @@ struct LoginView: View {
                             RoundedRectangle(cornerRadius: 10)
                         )
 
-                        Button(
-                            isRegisterMode
-                            ? "Register"
-                            : "Log In"
-                        ) {
+                        
+                        Button {
 
+                            // Register a new user or log in an existing user
                             if isRegisterMode {
                                 register()
                             } else {
                                 login()
                             }
-                        }
-                        .font(.headline)
-                        .padding()
-                        .frame(maxWidth: .infinity)
-                        .background(.black.opacity(0.8))
-                        .foregroundStyle(.white)
-                        .clipShape(
-                            RoundedRectangle(cornerRadius: 12)
-                        )
-                    }
 
+                        } label: {
+
+                            // Display the correct button title
+                            Text(isRegisterMode ? "Register" : "Log In")
+                                .font(.headline)
+
+                                // Expand the button's tappable area
+                                .frame(maxWidth: .infinity)
+                                .padding()
+
+                                // Keep the existing button appearance
+                                .background(.black.opacity(0.8))
+                                .foregroundStyle(.white)
+                                .clipShape(
+                                    RoundedRectangle(cornerRadius: 12)
+                                )
+
+                                // Make the entire rounded rectangle tappable
+                                .contentShape(
+                                    RoundedRectangle(cornerRadius: 12)
+                                )
+                        }
+                        .buttonStyle(.plain)
+
+                    // Display login or registration messages
                     if !message.isEmpty {
 
                         Text(message)
@@ -259,16 +251,6 @@ struct LoginView: View {
             message =
                 "Invalid username or password."
         }
-    }
-
-    // MARK: Logout
-
-    private func logout() {
-
-        isLoggedIn = false
-        currentUsername = ""
-
-        message = "You have been logged out."
     }
 }
 
