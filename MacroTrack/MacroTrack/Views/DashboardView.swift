@@ -172,7 +172,8 @@ struct DashboardView: View {
                                     x: .value("Meal", meal),
                                     y: .value("Calories", foodLogViewModel.caloriesForMeal(meal))
                                 )
-                                .foregroundStyle(.green)
+                                // Match the existing MacroTrack green color
+                                .foregroundStyle(Color(red: 0.18, green: 0.45, blue: 0.32))
 
                                 // Display the calorie total above each bar
                                 .annotation(position: .top) {
