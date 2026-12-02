@@ -7,6 +7,7 @@ struct ContentView: View {
     @State private var selectedTab = 0
     
     @StateObject private var foodLogViewModel = FoodLogViewModel()
+    @StateObject private var weightViewModel = WeightViewModel()
     
     // Tracks whether the user is logged in
     @AppStorage("isLoggedIn") private var isLoggedIn = false
@@ -87,11 +88,13 @@ struct ContentView: View {
         // Load saved foods when the app opens
         .onAppear {
             foodLogViewModel.setCurrentUser(currentUsername)
+            weightViewModel.setCurrentUser(currentUsername)
         }
 
         // Reload foods whenever the logged-in user changes
         .onChange(of: currentUsername) { oldUsername, newUsername in
             foodLogViewModel.setCurrentUser(newUsername)
+            weightViewModel.setCurrentUser(newUsername)
         }
 
     } // End body
