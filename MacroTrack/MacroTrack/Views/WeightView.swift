@@ -4,8 +4,8 @@
 //
 //  Created by Tristan carreon on 10/21/26.
 //
-
 import SwiftUI
+import Charts
 
 struct WeightView: View {
     
@@ -133,6 +133,39 @@ struct WeightView: View {
                     }
                 }
                 .pickerStyle(.segmented)
+                
+                // Check if the user has recorded any weight measurements
+                if weightViewModel.weightEntries.isEmpty {
+
+                    // Display a message when no chart data is available
+                    Text("No weight data available")
+                        .foregroundStyle(.secondary)
+                        .frame(height: 190)
+
+                } else {
+
+                    // Create a chart using the saved weight measurements
+                    Chart(weightViewModel.weightEntries) { entry in
+
+                        // Connect weight measurements using a line
+                        LineMark(
+                            x: .value("Date", entry.date),
+                            y: .value("Weight", entry.weight)
+                        )
+                        .foregroundStyle(.green)
+
+                        // Display a point for each recorded measurement
+                        PointMark(
+                            x: .value("Date", entry.date),
+                            y: .value("Weight", entry.weight)
+                        )
+                        .foregroundStyle(.green)
+                    }
+                    .frame(height: 190)
+                    .padding()
+                    .background(Color.green.opacity(0.1))
+                    .cornerRadius(12)
+                }
                 
                 // Weight History
                 Text("Weight History")
