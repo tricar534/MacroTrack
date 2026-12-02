@@ -43,6 +43,7 @@ class WeightViewModel: ObservableObject {
         weightEntries.append(newEntry)
         
         // Save the updated weight history
+        saveWeightEntries()
     }
 
     // Delete a specific weight measurement
