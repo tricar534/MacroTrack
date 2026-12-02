@@ -154,17 +154,21 @@ struct WeightView: View {
                         )
                         .foregroundStyle(.green)
 
-                        // Display a point for each recorded measurement
+                        // Display a dot for each weight measurement
                         PointMark(
                             x: .value("Date", entry.date),
                             y: .value("Weight", entry.weight)
                         )
                         .foregroundStyle(.green)
+
+                        // Display the weight above each dot
+                        .annotation(position: .top) {
+                            Text(String(format: "%.1f", entry.weight))
+                                .font(.caption2)
+                                .foregroundStyle(.primary)
+                        }
                     }
-                    .frame(height: 190)
-                    .padding()
-                    .background(Color.green.opacity(0.1))
-                    .cornerRadius(12)
+                    .frame(height: 220)
                 }
                 
                 // Weight History
