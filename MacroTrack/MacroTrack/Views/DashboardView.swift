@@ -13,6 +13,10 @@ struct DashboardView: View {
     // Allows Dashboard to update when foods are added or deleted
     @ObservedObject var foodLogViewModel: FoodLogViewModel
    
+    // Allows Dashboard to change the selected tab in ContentView
+    // ContentView owns this value using @State
+    @Binding var selectedTab: Int
+    
     // Detect light or dark mode ** IMPLEMENT LATER **
     @Environment(\.colorScheme) var colorScheme
     
@@ -182,6 +186,23 @@ struct DashboardView: View {
                                     }
                                 }
                             }
+                            // Separate the recent foods from the navigation button
+                            Divider()
+
+                            // Button that opens the full Food Log tab
+                            Button {
+
+                                // Change selected tab to Food Log (tag 2)
+                                selectedTab = 2
+                            } label: {
+
+                                // Display button text with a right arrow
+                                HStack {
+                                    Text("View Full Food Log")
+                                    Spacer()
+                                    Image(systemName: "chevron.right")
+                                }
+                            }
                         }
                         .padding()
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -202,6 +223,10 @@ struct DashboardView: View {
 }
 
 #Preview {
-    // Create a ViewModel for the Xcode preview
-    DashboardView(foodLogViewModel: FoodLogViewModel())
+    // Preview Dashboard using an empty Food Log
+        // Use Home tab (0) as the starting selection
+        DashboardView(
+            foodLogViewModel: FoodLogViewModel(),
+            selectedTab: .constant(0)
+        )
 }
