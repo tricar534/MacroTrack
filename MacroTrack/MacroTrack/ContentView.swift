@@ -53,9 +53,10 @@ struct ContentView: View {
                 }
                 .tag(3)
 
-            ProgressScreen()
+            // Settings tab
+            SettingsView(weightViewModel: weightViewModel)
                 .tabItem {
-                    Label("Progress", systemImage: "chart.bar")
+                    Label("Settings", systemImage: "gearshape")
                 }
                 .tag(4)
 
