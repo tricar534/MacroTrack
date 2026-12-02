@@ -57,12 +57,15 @@ struct LoginView: View {
 
             ZStack {
 
+                // Background matching MacroTrack
                 LinearGradient(
-                    colors: [.green, .teal],
+                    colors: [
+                        Color(red: 0.51, green: 0.80, blue: 0.65),
+                        Color(red: 0.84, green: 0.93, blue: 0.87)
+                    ],
                     startPoint: .topLeading,
                     endPoint: .bottomTrailing
                 )
-                .opacity(0.8)
                 .ignoresSafeArea()
 
                 VStack(spacing: 20) {
@@ -70,7 +73,7 @@ struct LoginView: View {
                     Text("MacroTrack")
                         .font(.largeTitle)
                         .fontWeight(.bold)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Color(red: 0.12, green: 0.30, blue: 0.26))
 
                     if isLoggedIn {
 
@@ -141,7 +144,7 @@ struct LoginView: View {
                         .font(.headline)
                         .padding()
                         .frame(maxWidth: .infinity)
-                        .background(.black.opacity(0.75))
+                        .background(.black.opacity(0.8))
                         .foregroundStyle(.white)
                         .clipShape(
                             RoundedRectangle(cornerRadius: 12)
@@ -159,7 +162,7 @@ struct LoginView: View {
                         "For this Project, accounts are stored locally."
                     )
                     .font(.caption)
-                    .foregroundStyle(.white.opacity(0.9))
+                    .foregroundStyle(Color(red: 0.25, green: 0.40, blue: 0.34))
                     .multilineTextAlignment(.center)
                 }
                 .padding()
