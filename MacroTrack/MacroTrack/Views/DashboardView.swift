@@ -8,12 +8,21 @@
 import SwiftUI
 
 struct DashboardView: View {
+    
+    // Observe the shared Food Log ViewModel
+    // Allows Dashboard to update when foods are added or deleted
+    @ObservedObject var foodLogViewModel: FoodLogViewModel
    
+    // Allows Dashboard to change the selected tab in ContentView
+    // ContentView owns this value using @State
+    @Binding var selectedTab: Int
+    
     // Detect light or dark mode ** IMPLEMENT LATER **
     @Environment(\.colorScheme) var colorScheme
     
-    // Daily Calorie Info
-    @State private var caloriesEaten = 1500.0
+    // Get actual calories from FoodLogViewModel
+    // Recalculates when foods are added or deleted
+    var caloriesEaten: Double { return foodLogViewModel.totalCalories }
     @State private var calorieGoal = 2000.0
     
     var body: some View {
@@ -58,8 +67,9 @@ struct DashboardView: View {
                             Text("Daily Calories")
                                 .font(.headline)
                             
-                            // Calories consumed
-                            Text("\(Int(caloriesEaten)) / \(Int(calorieGoal)) cal")
+                            // Display consumed calories and daily goal
+                            // Round calories to match Food Log
+                            Text("\(caloriesEaten, specifier: "%.0f") / \(calorieGoal, specifier: "%.0f") cal")
                                 .font(.title)
                                 .bold()
                             
@@ -69,16 +79,18 @@ struct DashboardView: View {
                             
                             // Remaining calories
                             if caloriesEaten > calorieGoal {
-                                Text("\(Int(caloriesEaten - calorieGoal)) calories over goal")
+                                
+                                // Calculate and display calories above daily goal
+                                Text("\(caloriesEaten - calorieGoal, specifier: "%.0f") calories over goal")
                                     .font(.caption)
                                     .foregroundStyle(.gray)
                                 
-                                
                             } else {
-                                Text("\(Int(calorieGoal - caloriesEaten)) calories remaining")
+                                
+                                // Calculate and display calories remaining
+                                Text("\(calorieGoal - caloriesEaten, specifier: "%.0f") calories remaining")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
-                                
                             }
                             
                         }
@@ -96,7 +108,8 @@ struct DashboardView: View {
                                 Text("Protein")
                                     .font(.subheadline)
                                 
-                                Text("0 g")
+                                // Display total protein from all logged foods
+                                Text("\(foodLogViewModel.totalProtein, specifier: "%.0f") g")
                                     .font(.title2)
                                     .bold()
                                 
@@ -112,7 +125,8 @@ struct DashboardView: View {
                                 Text("Carbs")
                                     .font(.subheadline)
                                 
-                                Text("0 g")
+                                // Display total carbohydrates from all logged foods
+                                Text("\(foodLogViewModel.totalCarbs, specifier: "%.0f") g")
                                     .font(.title2)
                                     .bold()
                             }
@@ -128,7 +142,8 @@ struct DashboardView: View {
                                 Text("Fat")
                                     .font(.subheadline)
                                 
-                                Text("0 g")
+                                // Display total fat from all logged foods
+                                Text("\(foodLogViewModel.totalFat, specifier: "%.0f") g")
                                     .font(.title2)
                                     .bold()
                             }
@@ -138,6 +153,61 @@ struct DashboardView: View {
                             .cornerRadius(15)
                             
                         }
+                        // Recent Foods card
+                        VStack(alignment: .leading, spacing: 12) {
+
+                            Text("Recent Foods")
+                                .font(.headline)
+
+                            // Check if any foods have been logged
+                            if foodLogViewModel.foodEntries.isEmpty {
+                                Text("No foods logged yet")
+                                    .foregroundStyle(.secondary)
+                            } else {
+
+                                // Display the last 3 logged foods, newest first
+                                ForEach(Array(foodLogViewModel.foodEntries.suffix(4).reversed())) { food in
+
+                                    HStack {
+
+                                        // Display food name and meal
+                                        VStack(alignment: .leading) {
+                                            Text(food.name)
+
+                                            Text(food.meal)
+                                                .font(.caption)
+                                                .foregroundStyle(.secondary)
+                                        }
+
+                                        Spacer()
+
+                                        // Display the food's calories
+                                        Text("\(food.calories, specifier: "%.0f") cal")
+                                    }
+                                }
+                            }
+                            // Separate the recent foods from the navigation button
+                            Divider()
+
+                            // Button that opens the full Food Log tab
+                            Button {
+
+                                // Change selected tab to Food Log (tag 2)
+                                selectedTab = 2
+                            } label: {
+
+                                // Display button text with a right arrow
+                                HStack {
+                                    Text("View Full Food Log")
+                                    Spacer()
+                                    Image(systemName: "chevron.right")
+                                }
+                            }
+                        }
+                        .padding()
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(.white)
+                        .cornerRadius(15)
                         
                     }
                     // Add space around content
@@ -153,5 +223,10 @@ struct DashboardView: View {
 }
 
 #Preview {
-    DashboardView()
+    // Preview Dashboard using an empty Food Log
+        // Use Home tab (0) as the starting selection
+        DashboardView(
+            foodLogViewModel: FoodLogViewModel(),
+            selectedTab: .constant(0)
+        )
 }
