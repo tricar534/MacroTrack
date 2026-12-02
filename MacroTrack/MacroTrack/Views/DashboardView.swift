@@ -149,6 +149,44 @@ struct DashboardView: View {
                             .cornerRadius(15)
                             
                         }
+                        // Recent Foods card
+                        VStack(alignment: .leading, spacing: 12) {
+
+                            Text("Recent Foods")
+                                .font(.headline)
+
+                            // Check if any foods have been logged
+                            if foodLogViewModel.foodEntries.isEmpty {
+                                Text("No foods logged yet")
+                                    .foregroundStyle(.secondary)
+                            } else {
+
+                                // Display the last 3 logged foods, newest first
+                                ForEach(Array(foodLogViewModel.foodEntries.suffix(4).reversed())) { food in
+
+                                    HStack {
+
+                                        // Display food name and meal
+                                        VStack(alignment: .leading) {
+                                            Text(food.name)
+
+                                            Text(food.meal)
+                                                .font(.caption)
+                                                .foregroundStyle(.secondary)
+                                        }
+
+                                        Spacer()
+
+                                        // Display the food's calories
+                                        Text("\(food.calories, specifier: "%.0f") cal")
+                                    }
+                                }
+                            }
+                        }
+                        .padding()
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(.white)
+                        .cornerRadius(15)
                         
                     }
                     // Add space around content
