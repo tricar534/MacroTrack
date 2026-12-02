@@ -98,8 +98,19 @@ The API returns matching foods with nutritional information, including calories,
 
 The API key is configured locally using an Xcode configuration file and is not intended to be included in the public GitHub repository.
 
-## Screenshots
+## How to Run
 
+1. Clone or download the MacroTrack repository.
+2. Open the project in Xcode.
+3. Obtain a free API key from USDA FoodData Central.
+4. Configure the API key using the local `config.xcconfig` file.
+5. Select an available iPhone Simulator.
+6. Build and run the application using Cmd + R.
+7. Register a local account or log in.
+8. Search for foods and add them to the Food Log.
+
+**Note:** The API key is stored locally and is not
+included in the GitHub repository.
 
 ## Screenshots
 
@@ -163,7 +174,9 @@ MacroTrack/
 └── MyApp.swift
 ```
 
-The application uses the **Model-View-ViewModel (MVVM)** architecture for food searching and the developing food logging functionality.
+The application uses the **Model-View-ViewModel (MVVM)**
+architecture for food searching, food logging,
+nutritional calculations, and persistent data management.
 
 - **Models:** Define food information, USDA responses, and logged food entries.
 - **Services:** Handle communication with the USDA FoodData Central API.
