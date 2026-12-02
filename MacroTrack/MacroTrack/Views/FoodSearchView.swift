@@ -97,6 +97,10 @@ struct FoodSearchView: View {
                                         Text("N/A cal")
                                     }
                                     
+                                    // Image to show food card is clickable
+                                    Image(systemName: "chevron.right")
+                                        .font(.caption)
+                                        .foregroundColor(.secondary)
                                 }
                                 
                                 // Protein
