@@ -116,8 +116,10 @@ struct WeightView: View {
 
                 } else {
 
-                    // Display saved weights, newest entries first
-                    ForEach(weightViewModel.weightEntries.reversed()) { entry in
+                    // Display only the five most recently added weights
+                    ForEach(
+                        Array(weightViewModel.weightEntries.reversed().prefix(5))
+                    ) { entry in
 
                         HStack {
 
