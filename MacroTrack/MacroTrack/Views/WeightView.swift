@@ -96,9 +96,10 @@ struct WeightView: View {
                     
                     Button("Save weight") {
 
-                        // Only accept positive, finite weight measurements
+                        // Only accept positive, finite weights below 1000 lbs
                         if let newWeight = Double(weightInput),
                            newWeight > 0,
+                           newWeight < 1000,
                            newWeight.isFinite {
 
                             // Add the new measurement to the user's weight history
@@ -134,18 +135,17 @@ struct WeightView: View {
                 }
                 .pickerStyle(.segmented)
                 
-                // Check if the user has recorded any weight measurements
-                if weightViewModel.weightEntries.isEmpty {
+                // Check if there are measurements within the selected period
+                if weightViewModel.filteredWeightEntries(period: selectedPeriod).isEmpty {
 
-                    // Display a message when no chart data is available
-                    Text("No weight data available")
+                    Text("No weight data for this period")
                         .foregroundStyle(.secondary)
-                        .frame(height: 190)
+                        .frame(height: 220)
 
                 } else {
 
-                    // Create a chart using the saved weight measurements
-                    Chart(weightViewModel.weightEntries) { entry in
+                    // Display measurements within the selected time period
+                    Chart(weightViewModel.filteredWeightEntries(period: selectedPeriod)) { entry in
 
                         // Connect weight measurements using a line
                         LineMark(
@@ -175,7 +175,7 @@ struct WeightView: View {
                 Text("Weight History")
                     .font(.headline)
 
-                // Check if the user has recorded any weights
+                // Check if the user has any saved weight measurements
                 if weightViewModel.weightEntries.isEmpty {
                     // Show a message when there are no measurements
                     Text("No weight entries yet.")

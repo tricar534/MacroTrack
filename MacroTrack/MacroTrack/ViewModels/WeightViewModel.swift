@@ -162,6 +162,29 @@ class WeightViewModel: ObservableObject {
             loadGoalWeight()
         }
     }
+    
+    // Return weight measurements based on the selected time period
+    func filteredWeightEntries(period: String) -> [WeightEntry] {
+
+        // Determine how many days of history to display
+        var days = 7
+
+        if period == "Month" {
+            days = 30
+        }
+
+        // Calculate the starting date
+        let startDate = Calendar.current.date(
+            byAdding: .day,
+            value: -days,
+            to: Date()
+        ) ?? Date()
+
+        // Return measurements recorded within the selected period
+        return weightEntries.filter { entry in
+            entry.date >= startDate
+        }
+    }
 
 }
 

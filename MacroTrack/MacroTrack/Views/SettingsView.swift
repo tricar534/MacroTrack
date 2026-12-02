@@ -98,6 +98,7 @@ struct SettingsView: View {
                     // Only accept positive, finite numbers
                     if let newGoal = Double(goalWeightInput),
                        newGoal > 0,
+                       newGoal < 1000,
                        newGoal.isFinite {
 
                         // Update the goal and save it through the ViewModel
