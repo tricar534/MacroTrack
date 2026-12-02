@@ -17,12 +17,8 @@ struct DashboardView: View {
     // ContentView owns this value using @State
     @Binding var selectedTab: Int
     
-    // Detect light or dark mode ** IMPLEMENT LATER **
+    // Detect Light or Dark Mode to adjust the background gradient
     @Environment(\.colorScheme) var colorScheme
-    
-    // Login information shared with LoginView
-    @AppStorage("isLoggedIn") private var isLoggedIn = false
-    @AppStorage("currentUsername") private var currentUsername = ""
     
     // Get actual calories from FoodLogViewModel
     // Recalculates when foods are added or deleted
@@ -170,7 +166,7 @@ struct DashboardView: View {
                                     .foregroundStyle(.secondary)
                             } else {
                                 
-                                // Display the last 3 logged foods, newest first
+                                // Display the last 4 logged foods, newest first
                                 ForEach(Array(foodLogViewModel.foodEntries.suffix(4).reversed())) { food in
                                     
                                     HStack {
@@ -221,15 +217,6 @@ struct DashboardView: View {
                     
                     // Title nav bar
                     .navigationTitle("MacroTrack")
-                }
-            }
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Log Out") {
-                        // Log out the current user
-                        isLoggedIn = false
-                        currentUsername = ""
-                    }
                 }
             }
         }

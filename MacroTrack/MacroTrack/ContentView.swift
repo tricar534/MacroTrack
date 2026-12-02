@@ -1,12 +1,14 @@
 import SwiftUI
-import Playgrounds
 
 struct ContentView: View {
     
     // Tracks which tab is currently selected
     @State private var selectedTab = 0
     
+    // Shared ViewModel for food logging and nutrition data
     @StateObject private var foodLogViewModel = FoodLogViewModel()
+    
+    // Shared ViewModel for weight measurements and goals
     @StateObject private var weightViewModel = WeightViewModel()
     
     // Tracks whether the user is logged in
@@ -95,13 +97,13 @@ struct ContentView: View {
             }
         }
         
-        // Load saved foods when the app opens
+        // Load saved food and weight data when the app opens
         .onAppear {
             foodLogViewModel.setCurrentUser(currentUsername)
             weightViewModel.setCurrentUser(currentUsername)
         }
 
-        // Reload foods whenever the logged-in user changes
+        // Reload saved data whenever the logged-in user changes
         .onChange(of: currentUsername) { oldUsername, newUsername in
             foodLogViewModel.setCurrentUser(newUsername)
             weightViewModel.setCurrentUser(newUsername)
