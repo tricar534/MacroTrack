@@ -11,19 +11,36 @@ import Combine
 @MainActor
 class FoodLogViewModel: ObservableObject {
 
+    // MARK: - Properties
+
     // Store all logged foods
     @Published var foodEntries: [FoodEntry] = []
-    
+
+    // Store the user's daily calorie goal
+    // nil means the user has not set a goal
+    @Published var calorieGoal: Double? = nil
+
     // Track the currently logged-in user
     private var currentUsername = ""
+
+    
+    // MARK: - Storage Keys
 
     // Create a different storage key for each user
     private var foodEntriesKey: String {
         return "foodEntries_\(currentUsername)"
     }
 
+    // Create a separate calorie goal storage key for each user
+    private var calorieGoalKey: String {
+        return "calorieGoal_\(currentUsername)"
+    }
+    
+    // MARK: - Food Management
+
     // Add food to the log
     func addFood(_ food: FoodEntry) {
+
         foodEntries.append(food)
 
         // Save after adding food
@@ -32,6 +49,7 @@ class FoodLogViewModel: ObservableObject {
 
     // Delete a specific food
     func deleteFood(_ id: UUID) {
+
         foodEntries.removeAll { entry in
             entry.id == id
         }
@@ -42,16 +60,23 @@ class FoodLogViewModel: ObservableObject {
 
     // Update food
     func updateFood(_ updatedFood: FoodEntry) {
+
         for index in foodEntries.indices {
+
             if foodEntries[index].id == updatedFood.id {
+
                 foodEntries[index] = updatedFood
 
                 // Save the updated entry
                 saveFoodEntries()
+
                 break
             }
         }
     }
+
+
+    // MARK: - Meal Calculations
 
     // Retrieve foods from a specific meal
     func foodsForMeal(_ meal: String) -> [FoodEntry] {
@@ -67,6 +92,7 @@ class FoodLogViewModel: ObservableObject {
         var total = 0.0
 
         for entry in foodEntries {
+
             if entry.meal == meal {
                 total += entry.calories
             }
@@ -74,7 +100,54 @@ class FoodLogViewModel: ObservableObject {
 
         return total
     }
-    
+
+    // MARK: - Calorie Goal Management
+
+    // Update and save the user's calorie goal
+    func updateCalorieGoal(_ newGoal: Double) {
+
+        // Update the current calorie goal
+        calorieGoal = newGoal
+
+        // Save the updated goal
+        saveCalorieGoal()
+    }
+
+    // Save the current user's calorie goal
+    func saveCalorieGoal() {
+
+        // Do not save if nobody is logged in
+        if currentUsername.isEmpty {
+            return
+        }
+
+        // Check if the user has a calorie goal
+        if let goal = calorieGoal {
+
+            // Save the calorie goal locally
+            UserDefaults.standard.set(goal, forKey: calorieGoalKey)
+        }
+    }
+
+    // Load the current user's saved calorie goal
+    func loadCalorieGoal() {
+
+        // Retrieve the saved calorie goal if it exists
+        if let savedGoal = UserDefaults.standard.object(
+            forKey: calorieGoalKey
+        ) as? Double {
+
+            calorieGoal = savedGoal
+
+        } else {
+
+            // No calorie goal has been saved
+            calorieGoal = nil
+        }
+    }
+
+    // MARK: - Food Data Persistence
+
     // Save the current user's foods
     func saveFoodEntries() {
 
@@ -90,22 +163,29 @@ class FoodLogViewModel: ObservableObject {
             UserDefaults.standard.set(data, forKey: foodEntriesKey)
         }
     }
-    
+
     // Load saved foods for the current user
     func loadFoodEntries() {
 
         // Get saved data for this user
-        guard let data = UserDefaults.standard.data(forKey: foodEntriesKey) else {
+        guard let data = UserDefaults.standard.data(
+            forKey: foodEntriesKey
+        ) else {
             return
         }
 
         // Convert JSON data back into FoodEntry objects
-        if let savedFoods = try? JSONDecoder().decode([FoodEntry].self, from: data) {
+        if let savedFoods = try? JSONDecoder().decode(
+            [FoodEntry].self, from: data
+        ) {
             foodEntries = savedFoods
         }
     }
-    
-    // Change the active user and load their saved foods
+
+
+    // MARK: - User Account Management
+
+    // Change the active user and load their saved data
     func setCurrentUser(_ username: String) {
 
         // Avoid reloading the same user unnecessarily
@@ -118,12 +198,20 @@ class FoodLogViewModel: ObservableObject {
         // Clear the previous user's foods
         foodEntries = []
 
-        // Load saved foods if somebody is logged in
+        // Clear the previous user's calorie goal
+        calorieGoal = nil
+
+        // Load saved data if somebody is logged in
         if !username.isEmpty {
+
             loadFoodEntries()
+            loadCalorieGoal()
         }
     }
-    
+
+
+    // MARK: - Nutrition Totals
+
     // Calculate total daily calories
     var totalCalories: Double {
 
