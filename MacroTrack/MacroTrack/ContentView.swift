@@ -54,7 +54,7 @@ struct ContentView: View {
                 .tag(3)
 
             // Settings tab
-            SettingsView(weightViewModel: weightViewModel)
+            SettingsView(weightViewModel: weightViewModel, username: currentUsername)
                 .tabItem {
                     Label("Settings", systemImage: "gearshape")
                 }

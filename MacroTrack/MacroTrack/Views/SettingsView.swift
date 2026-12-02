@@ -11,6 +11,9 @@ struct SettingsView: View {
     // Access the shared WeightViewModel from ContentView
     // Allows SettingsView to observe changes to the weight goal
     @ObservedObject var weightViewModel: WeightViewModel
+    
+    // Receive the currently logged-in username from ContentView
+    var username: String
 
     // Store the goal weight entered into the TextField
     @State private var goalWeightInput: String = ""
@@ -24,7 +27,28 @@ struct SettingsView: View {
             Text("Settings")
                 .font(.largeTitle)
                 .bold()
+            
+            // Display the logged-in user's account information
+            HStack(spacing: 15) {
 
+                // Profile icon
+                Image(systemName: "person.crop.circle.fill")
+                    .font(.system(size: 45))
+                    .foregroundStyle(Color(red: 0.18, green: 0.45, blue: 0.32))
+
+                // Display username and account description vertically
+                VStack(alignment: .leading, spacing: 5) {
+
+                    Text(username)
+                        .font(.title2)
+                        .bold()
+                }
+
+                // Push account information toward the left
+                Spacer()
+            }
+            .padding(.vertical, 5)
+            
             // VStack used to create the Weight Goal card
             VStack(alignment: .leading, spacing: 15) {
 
@@ -118,5 +142,7 @@ struct SettingsView: View {
 
 #Preview {
     // Create a temporary ViewModel for the Xcode preview
-    SettingsView(weightViewModel: WeightViewModel())
+    SettingsView(weightViewModel: WeightViewModel(),
+                 username: "User123"
+    )
 }
