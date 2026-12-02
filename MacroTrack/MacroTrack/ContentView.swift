@@ -87,6 +87,14 @@ struct ContentView: View {
         // Animate changes to login state
         .animation(.easeInOut(duration: 0.50), value: isLoggedIn)
         
+        // Return to the Home tab whenever a user logs in
+        .onChange(of: isLoggedIn) { oldValue, newValue in
+
+            if newValue == true {
+                selectedTab = 0
+            }
+        }
+        
         // Load saved foods when the app opens
         .onAppear {
             foodLogViewModel.setCurrentUser(currentUsername)

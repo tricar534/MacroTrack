@@ -14,6 +14,10 @@ struct SettingsView: View {
     
     // Receive the currently logged-in username from ContentView
     var username: String
+    
+    // Access the shared login information
+    @AppStorage("isLoggedIn") private var isLoggedIn = false
+    @AppStorage("currentUsername") private var currentUsername = ""
 
     // Store the goal weight entered into the TextField
     @State private var goalWeightInput: String = ""
@@ -128,6 +132,45 @@ struct SettingsView: View {
             // Round the corners to create the card appearance
             .cornerRadius(15)
 
+            // VStack used to create the Account card
+            VStack(alignment: .leading, spacing: 15) {
+
+                // Account section title
+                Label("Account", systemImage: "person.crop.circle")
+                    .font(.headline)
+
+                // Separate the title from the content
+                Divider()
+
+                // Button to log out the current user
+                Button {
+
+                    // Update the shared login state
+                    isLoggedIn = false
+
+                    // Clear the currently logged-in username
+                    currentUsername = ""
+
+                } label: {
+
+                    HStack {
+
+                        Text("Log Out")
+
+                        Spacer()
+
+                        Image(systemName: "rectangle.portrait.and.arrow.right")
+                    }
+                    .foregroundStyle(.red)
+                }
+                .buttonStyle(.plain)
+            }
+
+            // Apply the same card design as Weight Goal
+            .padding()
+            .background(Color(.secondarySystemGroupedBackground))
+            .cornerRadius(15)
+            
             // Push all Settings content toward the top
             Spacer()
         }
