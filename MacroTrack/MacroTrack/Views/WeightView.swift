@@ -15,6 +15,12 @@ struct WeightView: View {
     // Store the weight entered by the user
     @State private var weightInput: String = ""
     
+    // Track the selected time period for the weight chart
+    @State private var selectedPeriod = "Week"
+
+    // Available time periods
+    let periods = ["Week", "Month"]
+    
     var body: some View {
         ScrollView{
             VStack(spacing: 20) {
@@ -113,6 +119,20 @@ struct WeightView: View {
                 .background(Color.green.opacity(0.1))
                 .cornerRadius(12)
                 
+                // Weight Progress section
+                Text("Weight Progress")
+                    .font(.headline)
+
+                // Allow the user to select a time period
+                Picker("Time Period", selection: $selectedPeriod) {
+
+                    // Display each available time period
+                    ForEach(periods, id: \.self) { period in
+
+                        Text(period)
+                    }
+                }
+                .pickerStyle(.segmented)
                 
                 // Weight History
                 Text("Weight History")
