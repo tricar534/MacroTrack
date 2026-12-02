@@ -97,29 +97,58 @@ struct WeightView: View {
                     // Use a softer, darker green for the Save button
                     .tint(Color(red: 0.18, green: 0.45, blue: 0.32))
                 }
-                .buttonStyle(.borderedProminent)
                 .frame(maxWidth: .infinity)
                 .padding()
                 .background(Color.green.opacity(0.1))
                 .cornerRadius(12)
                 
-                // Weight history
+                
+                // Weight History
                 Text("Weight History")
                     .font(.headline)
-                
-                //Chart placeholder
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(Color.gray.opacity(0.1))
-                    .frame(height: 200)
-                    .overlay{
-                        VStack {
-                            Image(systemName: "chart.line.uptrend.xyaxis")
-                                .font(.largeTitle)
-                            
-                            Text("Chart comming soon")
-                                .foregroundStyle(.secondary)
+
+                // Check if the user has recorded any weights
+                if weightViewModel.weightEntries.isEmpty {
+                    // Show a message when there are no measurements
+                    Text("No weight entries yet.")
+                        .foregroundStyle(.secondary)
+                        .padding()
+
+                } else {
+
+                    // Display saved weights, newest entries first
+                    ForEach(weightViewModel.weightEntries.reversed()) { entry in
+
+                        HStack {
+
+                            // Display the recorded weight and date
+                            VStack(alignment: .leading, spacing: 5) {
+
+                                Text("\(entry.weight, specifier: "%.1f") lbs")
+                                    .font(.headline)
+
+                                Text(entry.date, format: .dateTime.month(.abbreviated).day().year().hour().minute())
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+
+                            Spacer()
+
+                            // Delete the selected weight measurement
+                            Button {
+                                weightViewModel.deleteWeight(entry.id)
+                            } label: {
+                                Image(systemName: "trash")
+                                    .foregroundStyle(.red)
+                                    .padding(8)
+                            }
+                            .buttonStyle(.plain)
                         }
+                        .padding()
+                        .background(Color.green.opacity(0.1))
+                        .cornerRadius(12)
                     }
+                }
 
             }
             .padding()
