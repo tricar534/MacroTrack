@@ -4,10 +4,14 @@
 //
 //  Created by Tristan carreon on 10/21/26.
 //
-
 import SwiftUI
 
 struct FoodSearchView: View {
+    
+    // MARK: - Properties
+
+    // Detect the current system appearance
+    @Environment(\.colorScheme) var colorScheme
 
     // Store users search
     @State private var searchFood = ""
@@ -23,10 +27,30 @@ struct FoodSearchView: View {
     // Track search performed
     @State private var hasSearched = false
     
-    
+    // MARK: - User Interface
+
     var body: some View {
 
-        ScrollView {
+        ZStack {
+
+            // Adaptive background gradient
+            LinearGradient(
+                colors: colorScheme == .dark
+                ? [
+                    Color(red: 0.06, green: 0.12, blue: 0.10),
+                    Color(red: 0.12, green: 0.22, blue: 0.17)
+                ]
+                : [
+                    Color(red: 0.78, green: 0.90, blue: 0.87),
+                    Color(red: 0.96, green: 0.98, blue: 0.97)
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .ignoresSafeArea()
+
+            ScrollView {
+                
             VStack(alignment: .leading, spacing: 20) {
                 
                 // Title
@@ -142,17 +166,21 @@ struct FoodSearchView: View {
                     Text("Search for a food to see nutrition information")
                         .foregroundColor(.secondary)
                 }
-            }
-        }
+            } // End VStack
+
+        } // End ScrollView
         .padding()
-        .sheet(item: $selectedFood) { food in
-            FoodDetailSheet(
-                food: food,
-                foodLogViewModel: foodLogViewModel
-            )
-        }
-        
+
+    } // End ZStack
+
+    .sheet(item: $selectedFood) { food in
+        FoodDetailSheet(
+            food: food,
+            foodLogViewModel: foodLogViewModel
+        )
     }
+
+} // End body
     
     // Search food using view model
     func performSearch() {
