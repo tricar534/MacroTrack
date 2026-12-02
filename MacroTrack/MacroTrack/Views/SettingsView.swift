@@ -12,6 +12,9 @@ struct SettingsView: View {
     // Allows SettingsView to observe changes to the weight goal
     @ObservedObject var weightViewModel: WeightViewModel
     
+    // Access the shared food log and calorie goal
+    @ObservedObject var foodLogViewModel: FoodLogViewModel
+    
     // Receive the currently logged-in username from ContentView
     var username: String
     
@@ -20,8 +23,10 @@ struct SettingsView: View {
     @AppStorage("currentUsername") private var currentUsername = ""
 
     // Store the goal weight entered into the TextField
-    @State private var goalWeightInput: String = ""
+    @State private var goalWeightInput = ""
 
+    // Store the calorie goal entered by the user
+    @State private var calorieGoalInput = ""
     var body: some View {
 
         // Main vertical layout for the Settings screen
@@ -32,6 +37,7 @@ struct SettingsView: View {
                 .font(.largeTitle)
                 .bold()
             
+            // MARK: - User account
             // Display the logged-in user's account information
             HStack(spacing: 15) {
 
@@ -52,6 +58,8 @@ struct SettingsView: View {
                 Spacer()
             }
             .padding(.vertical, 5)
+            
+            // MARK: - Weight Goal Card
             
             // VStack used to create the Weight Goal card
             VStack(alignment: .leading, spacing: 15) {
@@ -133,6 +141,63 @@ struct SettingsView: View {
             // Round the corners to create the card appearance
             .cornerRadius(15)
 
+            // MARK: - Nutrition Goal Card
+
+            VStack(alignment: .leading, spacing: 15) {
+
+                Label("Nutrition Goal", systemImage: "flame")
+                    .font(.headline)
+
+                Divider()
+
+                // Display the current calorie goal
+                HStack {
+
+                    Text("Daily Calorie Goal")
+
+                    Spacer()
+
+                    if let goal = foodLogViewModel.calorieGoal {
+
+                        Text("\(goal, specifier: "%.0f") cal")
+                            .bold()
+
+                    } else {
+
+                        Text("-- cal")
+                            .foregroundStyle(.secondary)
+                    }
+                }
+
+                // Enter a new calorie goal
+                TextField("Enter calorie goal", text: $calorieGoalInput)
+                    .textFieldStyle(.roundedBorder)
+                    .keyboardType(.numberPad)
+
+                // Save the calorie goal
+                Button {
+
+                    if let newGoal = Double(calorieGoalInput),
+                       newGoal > 0,
+                       newGoal.isFinite {
+
+                        foodLogViewModel.updateCalorieGoal(newGoal)
+
+                        // Clear the input after saving
+                        calorieGoalInput = ""
+                    }
+                } label: {
+                    Text("Save Calorie Goal")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(Color(red: 0.18, green: 0.45, blue: 0.32))
+            }
+            .padding()
+            .background(Color(.secondarySystemGroupedBackground))
+            .cornerRadius(15)
+            
+            // MARK: - Account card
             // VStack used to create the Account card
             VStack(alignment: .leading, spacing: 15) {
 
@@ -186,7 +251,9 @@ struct SettingsView: View {
 
 #Preview {
     // Create a temporary ViewModel for the Xcode preview
-    SettingsView(weightViewModel: WeightViewModel(),
-                 username: "User123"
+    SettingsView(
+        weightViewModel: WeightViewModel(),
+        foodLogViewModel: FoodLogViewModel(),
+        username: "User123"
     )
 }

@@ -28,6 +28,8 @@ struct ContentView: View {
                 // Connect TabView to our selectedTab variable
                 TabView(selection: $selectedTab) {
             
+            // MARK: - Dashbaord view
+                    
             // Pass the shared Food Log ViewModel to Dashboard
             DashboardView(foodLogViewModel: foodLogViewModel,
                           selectedTab: $selectedTab
@@ -36,18 +38,25 @@ struct ContentView: View {
                     Label("Home", systemImage: "house.fill")
                 }
                 .tag(0)
-            
+
+            // MARK: - Food Search view
+                    
             FoodSearchView(foodLogViewModel: foodLogViewModel)
                 .tabItem{
                     Label("Search", systemImage: "magnifyingglass")
                 }
                 .tag(1)
+                    
+            // MARK: - Food Log view
+                    
             FoodLogView(foodLogViewModel: foodLogViewModel)
                 .tabItem {
                     Label("Food Log", systemImage: "list.bullet")
                 }
                 .tag(2)
             
+            // MARK: - Weight view
+                    
             // Pass the shared WeightViewModel into the Weight Tracker
             WeightView(weightViewModel: weightViewModel)
                 .tabItem {
@@ -55,8 +64,14 @@ struct ContentView: View {
                 }
                 .tag(3)
 
+            // MARK: - Settings view
+                    
             // Settings tab
-            SettingsView(weightViewModel: weightViewModel, username: currentUsername)
+            SettingsView(
+                weightViewModel: weightViewModel,
+                foodLogViewModel: foodLogViewModel,
+                username: currentUsername
+            )
                 .tabItem {
                     Label("Settings", systemImage: "gearshape")
                 }
@@ -72,7 +87,9 @@ struct ContentView: View {
                 )
 
             } else {
-
+                
+                // MARK: - Login view
+                
                 // Display LoginView when logged out
                 LoginView()
 
