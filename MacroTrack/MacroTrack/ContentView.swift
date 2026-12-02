@@ -11,6 +11,9 @@ struct ContentView: View {
     // Tracks whether the user is logged in
     @AppStorage("isLoggedIn") private var isLoggedIn = false
     
+    // Track the username selected in LoginView
+    @AppStorage("currentUsername") private var currentUsername = ""
+    
 
     var body: some View {
 
@@ -79,7 +82,17 @@ struct ContentView: View {
         } // End ZStack
 
         // Animate changes to login state
-        .animation(.easeInOut(duration: 0.65), value: isLoggedIn)
+        .animation(.easeInOut(duration: 0.50), value: isLoggedIn)
+        
+        // Load saved foods when the app opens
+        .onAppear {
+            foodLogViewModel.setCurrentUser(currentUsername)
+        }
+
+        // Reload foods whenever the logged-in user changes
+        .onChange(of: currentUsername) { oldUsername, newUsername in
+            foodLogViewModel.setCurrentUser(newUsername)
+        }
 
     } // End body
 

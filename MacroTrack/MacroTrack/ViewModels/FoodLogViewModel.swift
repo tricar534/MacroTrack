@@ -25,6 +25,9 @@ class FoodLogViewModel: ObservableObject {
     // Add food to the log
     func addFood(_ food: FoodEntry) {
         foodEntries.append(food)
+
+        // Save after adding food
+        saveFoodEntries()
     }
 
     // Delete a specific food
@@ -32,14 +35,19 @@ class FoodLogViewModel: ObservableObject {
         foodEntries.removeAll { entry in
             entry.id == id
         }
+
+        // Save after deleting food
+        saveFoodEntries()
     }
 
     // Update food
     func updateFood(_ updatedFood: FoodEntry) {
-
         for index in foodEntries.indices {
             if foodEntries[index].id == updatedFood.id {
                 foodEntries[index] = updatedFood
+
+                // Save the updated entry
+                saveFoodEntries()
                 break
             }
         }
