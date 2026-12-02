@@ -8,6 +8,9 @@
 import SwiftUI
 struct FoodLogView: View {
     
+    // Connect to shared Food Log ViewModel: Gives food log access to entries through detail sheet
+    @ObservedObject var foodLogViewModel: FoodLogViewModel
+    
     // Arrays of food
     let breakfastFoods = [
         Food(name: "Boiled eggs", calories: 140),
@@ -67,23 +70,36 @@ struct FoodLogView: View {
                         
                         Spacer()
                         
-                        Text("\(dailyTotal()) calories logged")
+                        Text("\(foodLogViewModel.totalCalories, specifier: "%.0f") calories logged")
                             .font(.subheadline)
                     }
                     .listRowBackground(Color.clear)
 
                     // Breakfast section
                     Section {
-                        if breakfastFoods.isEmpty {
+                        if foodLogViewModel.foodsForMeal("Breakfast").isEmpty {
                             Text("No foods logged")
                                 .foregroundStyle(.secondary)
                         } else {
+                            
                             // Create row for each food
-                            ForEach(breakfastFoods) { food in HStack {
-                                Text("\(food.name)")
-                                Spacer()
-                                Text("\(food.calories) cal")
-                            }}
+                            ForEach(foodLogViewModel.foodsForMeal("Breakfast")) { food in
+
+                                HStack {
+                                    VStack(alignment: .leading) {
+
+                                        Text(food.name)
+
+                                        Text("\(food.grams, specifier: "%.1f") g")
+                                            .font(.caption)
+                                            .foregroundColor(.secondary)
+                                    }
+
+                                    Spacer()
+
+                                    Text("\(food.calories, specifier: "%.0f") cal")
+                                }
+                            }
                         }
                         
                     } header: {
@@ -93,7 +109,7 @@ struct FoodLogView: View {
                                 Spacer()
 
                                 // Breakfast calorie subtotal
-                                Text("\(mealTotal(foods: breakfastFoods)) cal")
+                                Text("\(foodLogViewModel.caloriesForMeal("Breakfast"), specifier: "%.0f") cal")
                                     .font(.subheadline)
                         }
                     }
@@ -163,7 +179,7 @@ struct FoodLogView: View {
                         }
                     } header: {
                         HStack {
-                                Label("Snack", systemImage: "popcorn")
+                                Label("Snacks", systemImage: "popcorn")
 
                                 Spacer()
 
@@ -184,5 +200,5 @@ struct FoodLogView: View {
 }
 
 #Preview {
-    FoodLogView()
+    FoodLogView(foodLogViewModel: FoodLogViewModel())
 }
