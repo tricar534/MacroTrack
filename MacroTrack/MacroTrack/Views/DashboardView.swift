@@ -8,12 +8,17 @@
 import SwiftUI
 
 struct DashboardView: View {
+    
+    // Observe the shared Food Log ViewModel
+    // Allows Dashboard to update when foods are added or deleted
+    @ObservedObject var foodLogViewModel: FoodLogViewModel
    
     // Detect light or dark mode ** IMPLEMENT LATER **
     @Environment(\.colorScheme) var colorScheme
     
-    // Daily Calorie Info
-    @State private var caloriesEaten = 1500.0
+    // Get actual calories from FoodLogViewModel
+    // Recalculates when foods are added or deleted
+    var caloriesEaten: Double { return foodLogViewModel.totalCalories }
     @State private var calorieGoal = 2000.0
     
     var body: some View {
@@ -58,8 +63,9 @@ struct DashboardView: View {
                             Text("Daily Calories")
                                 .font(.headline)
                             
-                            // Calories consumed
-                            Text("\(Int(caloriesEaten)) / \(Int(calorieGoal)) cal")
+                            // Display consumed calories and daily goal
+                            // Round calories to match Food Log
+                            Text("\(caloriesEaten, specifier: "%.0f") / \(calorieGoal, specifier: "%.0f") cal")
                                 .font(.title)
                                 .bold()
                             
@@ -69,16 +75,18 @@ struct DashboardView: View {
                             
                             // Remaining calories
                             if caloriesEaten > calorieGoal {
-                                Text("\(Int(caloriesEaten - calorieGoal)) calories over goal")
+                                
+                                // Calculate and display calories above daily goal
+                                Text("\(caloriesEaten - calorieGoal, specifier: "%.0f") calories over goal")
                                     .font(.caption)
                                     .foregroundStyle(.gray)
                                 
-                                
                             } else {
-                                Text("\(Int(calorieGoal - caloriesEaten)) calories remaining")
+                                
+                                // Calculate and display calories remaining
+                                Text("\(calorieGoal - caloriesEaten, specifier: "%.0f") calories remaining")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
-                                
                             }
                             
                         }
@@ -96,7 +104,8 @@ struct DashboardView: View {
                                 Text("Protein")
                                     .font(.subheadline)
                                 
-                                Text("0 g")
+                                // Display total protein from all logged foods
+                                Text("\(foodLogViewModel.totalProtein, specifier: "%.0f") g")
                                     .font(.title2)
                                     .bold()
                                 
@@ -112,7 +121,8 @@ struct DashboardView: View {
                                 Text("Carbs")
                                     .font(.subheadline)
                                 
-                                Text("0 g")
+                                // Display total carbohydrates from all logged foods
+                                Text("\(foodLogViewModel.totalCarbs, specifier: "%.0f") g")
                                     .font(.title2)
                                     .bold()
                             }
@@ -128,7 +138,8 @@ struct DashboardView: View {
                                 Text("Fat")
                                     .font(.subheadline)
                                 
-                                Text("0 g")
+                                // Display total fat from all logged foods
+                                Text("\(foodLogViewModel.totalFat, specifier: "%.0f") g")
                                     .font(.title2)
                                     .bold()
                             }
@@ -153,5 +164,6 @@ struct DashboardView: View {
 }
 
 #Preview {
-    DashboardView()
+    // Create a ViewModel for the Xcode preview
+    DashboardView(foodLogViewModel: FoodLogViewModel())
 }

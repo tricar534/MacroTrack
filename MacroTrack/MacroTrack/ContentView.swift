@@ -7,7 +7,8 @@ struct ContentView: View {
     
     var body: some View {
         TabView {
-            DashboardView()
+            // Pass the shared Food Log ViewModel to Dashboard
+            DashboardView(foodLogViewModel: foodLogViewModel)
                 .tabItem{
                     Label("Home", systemImage: "house.fill")
                 }
