@@ -4,8 +4,8 @@
 //
 //  Created by Tristan carreon on 10/21/26.
 //
-
 import SwiftUI
+import Charts
 
 struct DashboardView: View {
     
@@ -24,6 +24,9 @@ struct DashboardView: View {
     // Recalculates when foods are added or deleted
     var caloriesEaten: Double { return foodLogViewModel.totalCalories }
     @State private var calorieGoal = 2000.0
+    
+    // Available meal categories for the calorie chart
+    let meals = ["Breakfast", "Lunch", "Dinner", "Snacks"]
     
     
     var body: some View {
@@ -154,6 +157,39 @@ struct DashboardView: View {
                             .cornerRadius(15)
                             
                         }
+                        
+                        // Calorie comparison chart card
+                        VStack(alignment: .leading, spacing: 15) {
+
+                            Text("Calories by Meal")
+                                .font(.headline)
+
+                            // Display calories for each meal
+                            Chart(meals, id: \.self) { meal in
+
+                                // Create a bar using the total calories for the meal
+                                BarMark(
+                                    x: .value("Meal", meal),
+                                    y: .value("Calories", foodLogViewModel.caloriesForMeal(meal))
+                                )
+                                .foregroundStyle(.green)
+
+                                // Display the calorie total above each bar
+                                .annotation(position: .top) {
+                                    Text(String(format: "%.0f",
+                                                foodLogViewModel.caloriesForMeal(meal)))
+                                        .font(.caption2)
+                                }
+                            }
+                            .frame(height: 200)
+                        }
+
+                        // Match the existing Dashboard card design
+                        .padding()
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(.white)
+                        .cornerRadius(15)
+                        
                         // Recent Foods card
                         VStack(alignment: .leading, spacing: 12) {
                             
