@@ -7,11 +7,20 @@ struct ContentView: View {
     @State private var selectedTab = 0
     
     @StateObject private var foodLogViewModel = FoodLogViewModel()
+    
+    // Tracks whether the user is logged in
+    @AppStorage("isLoggedIn") private var isLoggedIn = false
+    
 
     var body: some View {
-        
-        // Connect TabView to our selectedTab variable
-        TabView(selection: $selectedTab) {
+
+        ZStack {
+
+            // Display the five tabs only when logged in
+            if isLoggedIn {
+
+                // Connect TabView to our selectedTab variable
+                TabView(selection: $selectedTab) {
             
             // Pass the shared Food Log ViewModel to Dashboard
             DashboardView(foodLogViewModel: foodLogViewModel,
@@ -44,9 +53,37 @@ struct ContentView: View {
                     Label("Progress", systemImage: "chart.bar")
                 }
                 .tag(4)
-        }
-    }
-}
+
+                } // End TabView
+
+                // Login: five tabs slide in from the right
+                // Logout: five tabs slide out to the right
+                .transition(
+                    .move(edge: .trailing)
+                    .combined(with: .opacity)
+                )
+
+            } else {
+
+                // Display LoginView when logged out
+                LoginView()
+
+                    // Login screen slides left when logging in
+                    // Login screen returns from the left when logging out
+                    .transition(
+                        .move(edge: .leading)
+                        .combined(with: .opacity)
+                    )
+            }
+
+        } // End ZStack
+
+        // Animate changes to login state
+        .animation(.easeInOut(duration: 0.65), value: isLoggedIn)
+
+    } // End body
+
+} // End ContentView
 
 #Preview {
     ContentView()

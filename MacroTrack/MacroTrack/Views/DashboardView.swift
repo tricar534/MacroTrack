@@ -12,7 +12,7 @@ struct DashboardView: View {
     // Observe the shared Food Log ViewModel
     // Allows Dashboard to update when foods are added or deleted
     @ObservedObject var foodLogViewModel: FoodLogViewModel
-   
+    
     // Allows Dashboard to change the selected tab in ContentView
     // ContentView owns this value using @State
     @Binding var selectedTab: Int
@@ -20,16 +20,21 @@ struct DashboardView: View {
     // Detect light or dark mode ** IMPLEMENT LATER **
     @Environment(\.colorScheme) var colorScheme
     
+    // Login information shared with LoginView
+    @AppStorage("isLoggedIn") private var isLoggedIn = false
+    @AppStorage("currentUsername") private var currentUsername = ""
+    
     // Get actual calories from FoodLogViewModel
     // Recalculates when foods are added or deleted
     var caloriesEaten: Double { return foodLogViewModel.totalCalories }
     @State private var calorieGoal = 2000.0
     
+    
     var body: some View {
         
         // Allow navigation and display title
         NavigationStack{
-                
+            
             // Gradient background
             ZStack {
                 // Backgound gradient
@@ -59,7 +64,7 @@ struct DashboardView: View {
                         Text("Today's Nutrition")
                             .font(.title2)
                             .bold()
-                    
+                        
                         // Macros info
                         
                         // Daily calories card
@@ -155,32 +160,32 @@ struct DashboardView: View {
                         }
                         // Recent Foods card
                         VStack(alignment: .leading, spacing: 12) {
-
+                            
                             Text("Recent Foods")
                                 .font(.headline)
-
+                            
                             // Check if any foods have been logged
                             if foodLogViewModel.foodEntries.isEmpty {
                                 Text("No foods logged yet")
                                     .foregroundStyle(.secondary)
                             } else {
-
+                                
                                 // Display the last 3 logged foods, newest first
                                 ForEach(Array(foodLogViewModel.foodEntries.suffix(4).reversed())) { food in
-
+                                    
                                     HStack {
-
+                                        
                                         // Display food name and meal
                                         VStack(alignment: .leading) {
                                             Text(food.name)
-
+                                            
                                             Text(food.meal)
                                                 .font(.caption)
                                                 .foregroundStyle(.secondary)
                                         }
-
+                                        
                                         Spacer()
-
+                                        
                                         // Display the food's calories
                                         Text("\(food.calories, specifier: "%.0f") cal")
                                     }
@@ -188,14 +193,14 @@ struct DashboardView: View {
                             }
                             // Separate the recent foods from the navigation button
                             Divider()
-
+                            
                             // Button that opens the full Food Log tab
                             Button {
-
+                                
                                 // Change selected tab to Food Log (tag 2)
                                 selectedTab = 2
                             } label: {
-
+                                
                                 // Display button text with a right arrow
                                 HStack {
                                     Text("View Full Food Log")
@@ -216,7 +221,16 @@ struct DashboardView: View {
                     
                     // Title nav bar
                     .navigationTitle("MacroTrack")
+                }
+            }
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Log Out") {
+                        // Log out the current user
+                        isLoggedIn = false
+                        currentUsername = ""
                     }
+                }
             }
         }
     }
