@@ -14,8 +14,9 @@ class WeightViewModel: ObservableObject {
     // Store all recorded weight measurements
     @Published var weightEntries: [WeightEntry] = []
 
-    // Weight goal
-    @Published var goalWeight: Double = 150.0
+    // Store the user's goal weight
+    // nil means the user has not set a goal yet
+    @Published var goalWeight: Double? = nil
     
     // Track the currently logged-in user
     private var currentUsername = ""
@@ -117,18 +118,19 @@ class WeightViewModel: ObservableObject {
             return
         }
 
-        // Save the goal weight for this user
-        UserDefaults.standard.set(goalWeight, forKey: goalWeightKey)
+        // Save the goal only when a value exists
+        if let goalWeight = goalWeight {
+            UserDefaults.standard.set(goalWeight, forKey: goalWeightKey)
+        }
     }
 
     // Load the current user's saved goal weight
     func loadGoalWeight() {
 
-        // Retrieve the saved goal weight
-        let savedGoal = UserDefaults.standard.double(forKey: goalWeightKey)
+        // Check whether the user has a saved goal
+        if let savedGoal = UserDefaults.standard.object(forKey: goalWeightKey) as? Double {
 
-        // Only use a previously saved positive goal
-        if savedGoal > 0 {
+            // Restore the user's saved goal
             goalWeight = savedGoal
         }
     }
@@ -148,7 +150,7 @@ class WeightViewModel: ObservableObject {
         weightEntries = []
 
         // Reset the goal before loading the next user's goal
-        goalWeight = 200.0
+        goalWeight = nil
 
         // Load the new user's saved information
         if !username.isEmpty {

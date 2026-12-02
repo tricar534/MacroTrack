@@ -57,10 +57,20 @@ struct WeightView: View {
                         Text("Goal weight")
                             .font(.subheadline)
                         
-                        // Display the goal weight from WeightViewModel
-                        Text("\(weightViewModel.goalWeight, specifier: "%.1f") lbs")
-                            .font(.title2)
-                            .bold()
+                        // Display the user's saved goal weight
+                        if let goalWeight = weightViewModel.goalWeight {
+
+                            Text("\(goalWeight, specifier: "%.1f") lbs")
+                                .font(.title2)
+                                .bold()
+
+                        } else {
+
+                            // Display this when the user has not set a goal
+                            Text("-- lbs")
+                                .font(.title2)
+                                .bold()
+                        }
                     }
                     .frame(maxWidth: .infinity)
                     .padding()
