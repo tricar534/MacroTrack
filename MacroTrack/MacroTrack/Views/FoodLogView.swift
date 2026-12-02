@@ -77,6 +77,21 @@ struct FoodLogView: View {
                                     // Display calories calculated from USDA nutrition
                                     Text("\(food.calories, specifier: "%.0f") cal")
                                 }
+                                // Allow the user to swipe left to delete a logged food
+                                .swipeActions(edge: .trailing) {
+
+                                    // Create a red Delete button
+                                    Button(role: .destructive) {
+
+                                        // Remove the selected food using its unique ID
+                                        foodLogViewModel.deleteFood(food.id)
+
+                                    } label: {
+
+                                        // Display the Delete label and trash icon
+                                        Label("Delete", systemImage: "trash")
+                                    }
+                                }
                             }
                         }
                         
