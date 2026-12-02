@@ -15,7 +15,7 @@ struct ContentView: View {
                 .tabItem{
                     Label("Search", systemImage: "magnifyingglass")
                 }
-            FoodLogView()
+            FoodLogView(foodLogViewModel: foodLogViewModel)
                 .tabItem {
                     Label("Food Log", systemImage: "list.bullet")
                 }
