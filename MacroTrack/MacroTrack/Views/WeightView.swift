@@ -262,9 +262,12 @@ struct WeightView: View {
                                 }
                             }
                             
-                            // Display calendar dates without timestamps
+                            // Adjust date labels based on the selected period
                             .chartXAxis {
-                                AxisMarks(values: .stride(by: .day)) {
+                                AxisMarks(values: .stride(
+                                    by: .day,
+                                    count: selectedPeriod == "Week" ? 1 : 7
+                                )) {
                                     AxisGridLine()
                                     AxisTick()
                                     AxisValueLabel(format: .dateTime.month(.abbreviated).day())
@@ -276,6 +279,9 @@ struct WeightView: View {
                             
                             // Label the date axis
                             .chartXAxisLabel("Date")
+                            
+                            // Scale the chart based on recorded weights
+                            .chartYScale(domain: .automatic(includesZero: false))
                             
                             .frame(height: 220)
                         }
