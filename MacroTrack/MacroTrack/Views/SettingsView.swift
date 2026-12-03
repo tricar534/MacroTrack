@@ -263,6 +263,10 @@ struct SettingsView: View {
                                 Image(systemName: "rectangle.portrait.and.arrow.right")
                             }
                             .foregroundStyle(.red)
+                            
+                            // Make the entire horizontal row tappable
+                            .contentShape(Rectangle())
+                        
                         }
                         .buttonStyle(.plain)
                     }
