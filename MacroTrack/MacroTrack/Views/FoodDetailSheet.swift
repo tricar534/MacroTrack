@@ -7,6 +7,11 @@
 import SwiftUI
 
 struct FoodDetailSheet: View {
+    
+    // MARK: - Properties
+
+    // Detect the current system appearance
+    @Environment(\.colorScheme) var colorScheme
 
     // Food selected from USDA
     let food: USDAFood
@@ -21,6 +26,8 @@ struct FoodDetailSheet: View {
     @State private var servingSize = "1"
     @State private var selectedMeal = "Breakfast"
 
+    // MARK: - Serving and Nutrition Calculations
+    
     // Convert input into a number
         var servings: Double? {
             guard let value = Double(servingSize),
@@ -77,89 +84,128 @@ struct FoodDetailSheet: View {
                food.fatPer100g != nil
     }
 
+    
+    // MARK: - User Interface
+
     var body: some View {
 
-        ScrollView {
+        ZStack {
 
-            VStack(alignment: .leading, spacing: 20) {
+            // MARK: - Background
 
-                Text("Add Food")
-                    .font(.largeTitle)
-                    .bold()
+            LinearGradient(
+                colors: colorScheme == .dark
+                ? [
+                    Color(red: 0.06, green: 0.12, blue: 0.10),
+                    Color(red: 0.12, green: 0.22, blue: 0.17)
+                ]
+                : [
+                    Color(red: 0.78, green: 0.90, blue: 0.87),
+                    Color(red: 0.96, green: 0.98, blue: 0.97)
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .ignoresSafeArea()
 
-                // Display selected food
-                Text(food.description)
-                    .font(.title3)
-                    .bold()
+            ScrollView {
 
-                // Display serving size from USDA
-                if hasServingSize {
-                    Text("1 serving = \(gramsPerServing, specifier: "%.1f") g")
-                } else {
-                    Text("1 reference portion = 100 g")
-                }
+                VStack(alignment: .leading, spacing: 20) {
 
-                // Enter number of servings
-                Text(hasServingSize ? "Number of Servings" : "Number of 100 g Portions")
-                    .font(.headline)
+                    // MARK: - Page Heading
 
-                TextField("Enter quantity", text: $servingSize)
-                    .keyboardType(.decimalPad)
-                    .textFieldStyle(.roundedBorder)
+                    Text("Add Food")
+                        .font(.largeTitle)
+                        .bold()
 
-                // Choose a meal
-                Picker("Meal", selection: $selectedMeal) {
-                    Text("Breakfast").tag("Breakfast")
-                    Text("Lunch").tag("Lunch")
-                    Text("Dinner").tag("Dinner")
-                    Text("Snacks").tag("Snacks")
-                }
-                .pickerStyle(.menu)
 
-                Divider()
-                
-                Text("Nutrition values provided by USDA")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
+                    // MARK: - Food and Serving Card
 
-                Divider()
+                    VStack(alignment: .leading, spacing: 15) {
 
-                Text("Calculated Nutrition")
-                    .font(.headline)
+                        // Display selected food
+                        Text(food.description)
+                            .font(.title3)
+                            .bold()
 
-                // Display calculated values for the chosen portion
-                if let grams = totalGrams,
-                   let calories = food.caloriesPer100g,
-                   let protein = food.proteinPer100g,
-                   let carbs = food.carbsPer100g,
-                   let fat = food.fatPer100g {
+                        // Display serving information
+                        if hasServingSize {
 
-                    Text("Total Weight: \(grams, specifier: "%.1f") g")
-                    Text("Calories: \(calories * grams / 100, specifier: "%.0f") cal")
+                            Text("1 serving = \(gramsPerServing, specifier: "%.1f") g")
+                                .foregroundStyle(.secondary)
 
-                    Text("Protein: \(protein * grams / 100, specifier: "%.1f") g")
+                        } else {
 
-                    Text("Carbs: \(carbs * grams / 100, specifier: "%.1f") g")
+                            Text("1 reference portion = 100 g")
+                                .foregroundStyle(.secondary)
+                        }
 
-                    Text("Fat: \(fat * grams / 100, specifier: "%.1f") g")
+                        Divider()
 
-                } else {
-                    Text("Enter a valid quantity. Nutrition information must be available.")
-                        .foregroundColor(.secondary)
-                }
+                        // Enter number of servings
+                        Text(hasServingSize
+                             ? "Number of Servings"
+                             : "Number of 100 g Portions")
+                            .font(.headline)
 
-                // Save food to Food Log
-                Button("Add Food") {
-                    addFood()
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(.green)
-                .disabled(!canAddFood)
-            }
-            .padding()
-        }
-        
-    }
+                        TextField("Enter quantity", text: $servingSize)
+                            .keyboardType(.decimalPad)
+                            .textFieldStyle(.roundedBorder)
+
+                        // Choose a meal
+                        HStack {
+
+                            Text("Meal")
+
+                            Spacer()
+
+                            Picker("Meal", selection: $selectedMeal) {
+
+                                Text("Breakfast").tag("Breakfast")
+                                Text("Lunch").tag("Lunch")
+                                Text("Dinner").tag("Dinner")
+                                Text("Snacks").tag("Snacks")
+                            }
+                            .pickerStyle(.menu)
+                            .labelsHidden()
+                            .tint(
+                                colorScheme == .dark
+                                ? Color(red: 0.38, green: 0.60, blue: 0.51)
+                                : Color(red: 0.18, green: 0.45, blue: 0.32)
+                            )
+                        }
+
+                    } // End serving card
+                    .padding()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color(.secondarySystemGroupedBackground))
+                    .cornerRadius(15)
+
+                    // MARK: - Add Food Button
+
+                    Button {
+
+                        addFood()
+
+                    } label: {
+
+                        Label("Add Food", systemImage: "plus")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(Color(red: 0.18, green: 0.45, blue: 0.32))
+                    .disabled(!canAddFood)
+
+                } // End main VStack
+                .padding()
+
+            } // End ScrollView
+
+        } // End ZStack
+
+    } // End body
+
+    // MARK: - Food Logging
 
     // Create and add a logged food entry
     func addFood() {
@@ -187,4 +233,25 @@ struct FoodDetailSheet: View {
 
         dismiss()
     }
+}
+
+// MARK: - Preview
+
+#Preview {
+    FoodDetailSheet(
+        food: USDAFood(
+            fdcId: 1,
+            description: "Chicken Breast",
+            foodNutrients: [
+                USDANutrient(nutrientId: 1008, value: 165),
+                USDANutrient(nutrientId: 1003, value: 31),
+                USDANutrient(nutrientId: 1005, value: 0),
+                USDANutrient(nutrientId: 1004, value: 3.6)
+            ],
+            servingSize: 100,
+            servingSizeUnit: "g",
+            householdServingFullText: nil
+        ),
+        foodLogViewModel: FoodLogViewModel()
+    )
 }
