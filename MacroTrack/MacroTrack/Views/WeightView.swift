@@ -86,7 +86,7 @@ struct WeightView: View {
                     .frame(maxWidth: .infinity)
                     .padding()
                     .background(Color(.secondarySystemGroupedBackground))
-                    .cornerRadius(12)
+                    .cornerRadius(15)
                     
                     // Goal Weight
                     VStack{
@@ -112,7 +112,7 @@ struct WeightView: View {
                     .frame(maxWidth: .infinity)
                     .padding()
                     .background(Color(.secondarySystemGroupedBackground))
-                    .cornerRadius(12)
+                    .cornerRadius(15)
                 }
                 
                 // Weight input
@@ -133,7 +133,8 @@ struct WeightView: View {
                         displayedComponents: .date
                     )
                     
-                    Button("Save weight") {
+                    // Save weight button
+                    Button {
 
                         // Only accept positive, finite weights below 1000 lbs
                         if let newWeight = Double(weightInput),
@@ -141,104 +142,123 @@ struct WeightView: View {
                            newWeight < 1000,
                            newWeight.isFinite {
 
-                            // Save the weight with the selected measurement date
+                            // Save weight with the selected date
                             weightViewModel.addWeight(newWeight, date: selectedDate)
 
-                            // Clear the input after saving
+                            // Reset input fields
                             weightInput = ""
-
-                            // Reset the DatePicker to today's date
                             selectedDate = Date()
                         }
+
+                    } label: {
+
+                        Text("Save Weight")
+                            .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent)
                     
-                    // Use a softer, darker green for the Save button
+                    // Softer darker green for the Save button
                     .tint(Color(red: 0.18, green: 0.45, blue: 0.32))
                 }
                 .frame(maxWidth: .infinity)
                 .padding()
                 .background(Color(.secondarySystemGroupedBackground))
-                .cornerRadius(12)
+                .cornerRadius(15)
                 
-                // Weight Progress section
-                Text("Weight Progress")
-                    .font(.headline)
+                // MARK: - Weight Progress Card
 
-                // Allow the user to select a time period
-                Picker("Time Period", selection: $selectedPeriod) {
-
-                    // Display each available time period
-                    ForEach(periods, id: \.self) { period in
-
-                        Text(period)
-                    }
-                }
-                .pickerStyle(.segmented)
-                
-                // Weight Change card
-                VStack(spacing: 5) {
-
-                    Text("Weight Change")
-                        .font(.subheadline)
-
-                    // Display weight change for the selected period
-                    if let change = weightViewModel.weightChange(period: selectedPeriod) {
-
-                        Text("\(change, specifier: "%+.1f") lbs")
-                            .font(.title2)
-                            .bold()
-
-                    } else {
-
-                        // Display placeholder when there is not enough data
-                        Text("-- lbs")
-                            .font(.title2)
-                            .bold()
-                    }
-                }
-
-                // Match the existing weight card design
-                .frame(maxWidth: .infinity)
-                .padding()
-                .background(Color(.secondarySystemGroupedBackground))
-                .cornerRadius(12)
-                
-                // Check if there are measurements within the selected period
-                if weightViewModel.filteredWeightEntries(period: selectedPeriod).isEmpty {
-
-                    Text("No weight data for this period")
-                        .foregroundStyle(.secondary)
-                        .frame(height: 220)
-
-                } else {
-
-                    // Display measurements within the selected time period
-                    Chart(weightViewModel.filteredWeightEntries(period: selectedPeriod)) { entry in
-
-                        // Connect weight measurements using a line
-                        LineMark(
-                            x: .value("Date", entry.date),
-                            y: .value("Weight", entry.weight)
-                        )
-                        .foregroundStyle(.green)
-
-                        // Display a dot for each weight measurement
-                        PointMark(
-                            x: .value("Date", entry.date),
-                            y: .value("Weight", entry.weight)
-                        )
-                        .foregroundStyle(.green)
-
-                        // Display the weight above each dot
-                        .annotation(position: .top) {
-                            Text(String(format: "%.1f", entry.weight))
-                                .font(.caption2)
-                                .foregroundStyle(.primary)
+                VStack(alignment: .leading, spacing: 15) {
+                    
+                    Text("Weight Progress")
+                        .font(.headline)
+                    
+                    // Allow the user to select a time period
+                    Picker("Time Period", selection: $selectedPeriod) {
+                        
+                        // Display each available time period
+                        ForEach(periods, id: \.self) { period in
+                            
+                            Text(period)
                         }
                     }
-                    .frame(height: 220)
-                }
+                    .pickerStyle(.segmented)
+                    
+                    // Weight Change card
+                    // Display weight change
+                    VStack(spacing: 5) {
+                        
+                        Text("Weight Change")
+                            .font(.subheadline)
+                        
+                        // Display weight change for the selected period
+                        if let change = weightViewModel.weightChange(period: selectedPeriod) {
+                            
+                            Text("\(change, specifier: "%+.1f") lbs")
+                                .font(.title2)
+                                .bold()
+                            
+                        } else {
+                            
+                            // Display placeholder when there is not enough data
+                            Text("-- lbs")
+                                .font(.title2)
+                                .bold()
+                        }
+                    }
+                    
+                    // Match the existing weight card design
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    
+                    
+                    // Check if there are measurements within the selected period
+                    if weightViewModel.filteredWeightEntries(period: selectedPeriod).isEmpty {
+                        
+                        Text("No weight data for this period")
+                            .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 220)
+                        
+                    } else {
+                        
+                        // Display measurements within the selected time period
+                        Chart(weightViewModel.filteredWeightEntries(period: selectedPeriod)) { entry in
+                            
+                            // Connect weight measurements using a line
+                            LineMark(
+                                x: .value("Date", entry.date),
+                                y: .value("Weight", entry.weight)
+                            )
+                            .foregroundStyle(
+                                colorScheme == .dark
+                                ? Color(red: 0.38, green: 0.60, blue: 0.51)
+                                : Color(red: 0.18, green: 0.45, blue: 0.32)
+                            )
+                            
+                            // Display a dot for each weight measurement
+                            PointMark(
+                                x: .value("Date", entry.date),
+                                y: .value("Weight", entry.weight)
+                            )
+                            .foregroundStyle(
+                                colorScheme == .dark
+                                ? Color(red: 0.38, green: 0.60, blue: 0.51)
+                                : Color(red: 0.18, green: 0.45, blue: 0.32)
+                            )
+                            
+                            // Display the weight above each dot
+                            .annotation(position: .top) {
+                                Text(String(format: "%.1f", entry.weight))
+                                    .font(.caption2)
+                                    .foregroundStyle(.primary)
+                            }
+                        }
+                        .frame(height: 220)
+                    }
+                } // End Weight Progress Card
+                .padding()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color(.secondarySystemGroupedBackground))
+                .cornerRadius(15)
                 
                 // Weight History
                 Text("Weight History")
@@ -285,7 +305,7 @@ struct WeightView: View {
                         }
                         .padding()
                         .background(Color(.secondarySystemGroupedBackground))
-                        .cornerRadius(12)
+                        .cornerRadius(15)
                     }
                 }
 
