@@ -8,6 +8,11 @@
 import SwiftUI
 
 struct LoginView: View {
+    
+    // MARK: - Properties
+
+    // Detect the current system appearance
+    @Environment(\.colorScheme) var colorScheme
 
     // Stores all registered users.
     @AppStorage("usersData")
@@ -26,6 +31,8 @@ struct LoginView: View {
     @State private var isRegisterMode = false
     @State private var message = ""
 
+    // MARK: - User Data Persistence
+    
     // Convert stored Data into an array of users.
     private var users: [UserAccount] {
 
@@ -50,6 +57,8 @@ struct LoginView: View {
             }
         }
     }
+    
+    // MARK: - User Interface
 
     var body: some View {
 
@@ -57,104 +66,121 @@ struct LoginView: View {
 
             ZStack {
 
-                // Background matching MacroTrack
+                // MARK: - Background
+
                 LinearGradient(
-                    colors: [
-                        Color(red: 0.51, green: 0.80, blue: 0.65),
-                        Color(red: 0.84, green: 0.93, blue: 0.87)
+                    colors: colorScheme == .dark
+                    ? [
+                        Color(red: 0.06, green: 0.12, blue: 0.10),
+                        Color(red: 0.12, green: 0.22, blue: 0.17)
+                    ]
+                    : [
+                        Color(red: 0.44, green: 0.74, blue: 0.57),
+                        Color(red: 0.77, green: 0.91, blue: 0.82)
                     ],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
+                    startPoint: .top,
+                    endPoint: .bottom
                 )
                 .ignoresSafeArea()
 
                 VStack(spacing: 20) {
-
+                    
+                    // MARK: - App Heading
+                    
                     Text("MacroTrack")
                         .font(.largeTitle)
                         .fontWeight(.bold)
-                        .foregroundStyle(Color(red: 0.12, green: 0.30, blue: 0.26))
-
-                        Picker(
-                            "Account Mode",
-                            selection: $isRegisterMode
-                        ) {
-                            Text("Log In").tag(false)
-                            Text("Register").tag(true)
-                        }
-                        .pickerStyle(.segmented)
-
-                        TextField(
-                            "Username",
-                            text: $username
+                        .foregroundStyle(
+                            colorScheme == .dark
+                            ? Color.white
+                            : Color(red: 0.12, green: 0.30, blue: 0.26)
                         )
-                        .padding()
-                        .background(.white)
-                        .foregroundStyle(.black)
-                        .clipShape(
-                            RoundedRectangle(cornerRadius: 10)
-                        )
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-
-                        SecureField(
-                            "Password",
-                            text: $password
-                        )
-                        .padding()
-                        .background(.white)
-                        .foregroundStyle(.black)
-                        .clipShape(
-                            RoundedRectangle(cornerRadius: 10)
-                        )
-
+                    
+                    // MARK: - Account Mode Selection
+                    Picker(
+                        "Account Mode",
+                        selection: $isRegisterMode
+                    ) {
+                        Text("Log In").tag(false)
+                        Text("Register").tag(true)
+                    }
+                    .pickerStyle(.segmented)
+                    
+                    // MARK: - Login and Registration Inputs
+                    TextField(
+                        "Username",
+                        text: $username
+                    )
+                    .padding()
+                    .background(Color(.secondarySystemGroupedBackground))
+                    .foregroundStyle(.primary)
+                    .clipShape(
+                        RoundedRectangle(cornerRadius: 10)
+                    )
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    
+                    SecureField(
+                        "Password",
+                        text: $password
+                    )
+                    .padding()
+                    .background(Color(.secondarySystemGroupedBackground))
+                    .foregroundStyle(.primary)
+                    .clipShape(
+                        RoundedRectangle(cornerRadius: 10)
+                    )
+                    
+                    
+                    // MARK: - Login and Registration Button
+                    
+                    Button {
                         
-                        Button {
-
-                            // Register a new user or log in an existing user
-                            if isRegisterMode {
-                                register()
-                            } else {
-                                login()
-                            }
-
-                        } label: {
-
-                            // Display the correct button title
-                            Text(isRegisterMode ? "Register" : "Log In")
-                                .font(.headline)
-
-                                // Expand the button's tappable area
-                                .frame(maxWidth: .infinity)
-                                .padding()
-
-                                // Keep the existing button appearance
-                                .background(.black.opacity(0.8))
-                                .foregroundStyle(.white)
-                                .clipShape(
-                                    RoundedRectangle(cornerRadius: 12)
-                                )
-
-                                // Make the entire rounded rectangle tappable
-                                .contentShape(
-                                    RoundedRectangle(cornerRadius: 12)
-                                )
+                        // Register a new user or log in an existing user
+                        if isRegisterMode {
+                            register()
+                        } else {
+                            login()
                         }
-                        .buttonStyle(.plain)
-
+                        
+                    } label: {
+                        
+                        // Display the correct button title
+                        Text(isRegisterMode ? "Register" : "Log In")
+                            .font(.headline)
+                        
+                        // Expand the button's tappable area
+                            .frame(maxWidth: .infinity)
+                            .padding()
+                        
+                        // Keep the existing button appearance
+                            .background(Color(red: 0.18, green: 0.45, blue: 0.32))
+                            .foregroundStyle(.white)
+                            .clipShape(
+                                RoundedRectangle(cornerRadius: 12)
+                            )
+                        
+                        // Make the entire rounded rectangle tappable
+                            .contentShape(
+                                RoundedRectangle(cornerRadius: 12)
+                            )
+                    }
+                    .buttonStyle(.plain)
+                    
                     // Display login or registration messages
                     if !message.isEmpty {
-
+                        
                         Text(message)
-                            .foregroundStyle(.white)
+                            .foregroundStyle(.primary)
+                            .font(.subheadline)
                             .multilineTextAlignment(.center)
                     }
-
+                    
                     Text(
                         "For this Project, accounts are stored locally."
                     )
                     .font(.caption)
-                    .foregroundStyle(Color(red: 0.25, green: 0.40, blue: 0.34))
+                    .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                 }
                 .padding()
@@ -164,7 +190,7 @@ struct LoginView: View {
         }
     }
 
-    // MARK: Register
+    // MARK: - Register
 
     private func register() {
 
@@ -181,12 +207,11 @@ struct LoginView: View {
             return
         }
 
-        // Do not allow duplicate usernames.
-        if users.contains(where: {
-            $0.username.lowercased() ==
+        // Check if the username already exists
+        if users.contains(where: { user in
+            user.username.lowercased() ==
             trimmedUsername.lowercased()
         }) {
-
             message = "Username already exists."
             return
         }
@@ -211,7 +236,7 @@ struct LoginView: View {
         password = ""
     }
 
-    // MARK: Login
+    // MARK: - Login
 
     private func login() {
 
@@ -254,6 +279,7 @@ struct LoginView: View {
     }
 }
 
+// MARK: - Preview
 #Preview {
     LoginView()
 }
