@@ -15,6 +15,8 @@ struct FoodLogView: View {
     // Connect to shared Food Log ViewModel
     @ObservedObject var foodLogViewModel: FoodLogViewModel
         
+    // MARK: - User Interface
+
     var body: some View {
         
         // Navigation
@@ -40,7 +42,8 @@ struct FoodLogView: View {
                 .ignoresSafeArea()
                 
                 
-                // Food log list
+                // MARK: - Food Log List
+
                 List {
 
                     // MARK: - Nutrition Summary
@@ -106,7 +109,8 @@ struct FoodLogView: View {
                     .listRowInsets(EdgeInsets())
                     .listRowSeparator(.hidden)
 
-                    // Breakfast section
+                    // MARK: - Breakfast Section
+
                     Section {
                         
                         // Check if any foods have been logged for Breakfast
@@ -171,7 +175,8 @@ struct FoodLogView: View {
                         }
                     }
                     
-                    // Lunch Section
+                    // MARK: - Lunch Section
+
                     Section {
                         
                         // Check if any foods have been logged for Lunch
@@ -234,7 +239,8 @@ struct FoodLogView: View {
                         }
                     }
                     
-                    // Dinner Section
+                    // MARK: - Dinner Section
+
                     Section {
                         
                         // Check if any foods have been logged for Dinner
@@ -297,7 +303,8 @@ struct FoodLogView: View {
                         }
                     }
                     
-                    // Snack Section
+                    // MARK: - Snacks Section
+
                     Section {
                         
                         // Check if any foods have been logged for Snacks
@@ -367,6 +374,8 @@ struct FoodLogView: View {
         }
     }
 }
+
+// MARK: - Preview
 
 #Preview {
     FoodLogView(foodLogViewModel: FoodLogViewModel())
