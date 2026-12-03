@@ -48,8 +48,8 @@ struct DashboardView: View {
                         Color(red: 0.12, green: 0.22, blue: 0.17)
                     ]
                     : [
-                        Color(red: 0.78, green: 0.90, blue: 0.87),
-                        Color(red: 0.96, green: 0.98, blue: 0.97)
+                        Color(red: 0.44, green: 0.74, blue: 0.57),
+                        Color(red: 0.77, green: 0.91, blue: 0.82)
                     ],
                     startPoint: .top,
                     endPoint: .bottom
