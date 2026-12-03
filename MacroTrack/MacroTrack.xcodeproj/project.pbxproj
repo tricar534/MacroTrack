@@ -9,6 +9,7 @@
 /* Begin PBXFileReference section */
 		000000000000000000000120 /* MacroTrack.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MacroTrack.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		6AF36898309C777100C67E34 /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
+		6AF369E630C15A9600C67E34 /* Config.example.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.example.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -44,6 +45,7 @@
 		000000000000000000000001 = {
 			isa = PBXGroup;
 			children = (
+				6AF369E630C15A9600C67E34 /* Config.example.xcconfig */,
 				6AF36898309C777100C67E34 /* Config.xcconfig */,
 				000000000000000000000010 /* MacroTrack */,
 				000000000000000000000020 /* Products */,

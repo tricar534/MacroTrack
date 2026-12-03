@@ -1,0 +1,5 @@
+// USDA FoodData Central API Configuration
+// Copy this file to config.xcconfig
+// Replace the placeholder with your own API key
+
+USDA_API_KEY = YOUR_API_KEY_HERE

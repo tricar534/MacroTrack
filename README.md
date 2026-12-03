@@ -148,7 +148,7 @@ The API key is configured locally using an Xcode configuration file and is not i
 1. Clone or download the MacroTrack repository.
 2. Open the project in Xcode.
 3. Obtain a free API key from USDA FoodData Central.
-4. Create or update the local `config.xcconfig` file with `USDA_API_KEY = YOUR_API_KEY`. Ensure the project build configuration uses this file and exposes `USDA_API_KEY` through the app Info.plist, as expected by `FoodAPIService`. Do not commit the real key.
+4. Copy `MacroTrack/Config.example.xcconfig` to `MacroTrack/Config.xcconfig` and replace the placeholder with your USDA API key.
 5. Select an available iPhone Simulator.
 6. Build and run the application using Cmd + R.
 7. Register a local account or log in.
