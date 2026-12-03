@@ -1,5 +1,7 @@
 # MacroTrack
 
+**Developer:** Tristan Carreon
+
 ## About
 
 MacroTrack is an iOS nutrition and weight-tracking application developed for **CPSC 411 – Mobile Device Application Programming** at **California State University, Fullerton**.
@@ -27,7 +29,7 @@ The goal of this project is to provide a simple, user-friendly application that 
 
 ### Dashboard
 
-- Displays actual calories consumed from logged foods.
+- Displays calories consumed from all currently logged foods.
 - Displays the user's personalized calorie goal.
 - Shows a progress bar and calculates remaining calories.
 - Changes the progress bar color when the calorie goal is exceeded.
@@ -62,7 +64,8 @@ The goal of this project is to provide a simple, user-friendly application that 
 ### Food Log
 
 - Organizes actual logged foods into Breakfast, Lunch, Dinner, and Snacks.
-- Displays food names, consumed quantities in grams, and calories.
+- Displays food names, consumed quantities in grams, calories, and individual protein, carbohydrate, and fat values.
+- Uses adaptive colors and compact labels to distinguish macronutrients in both appearance modes.
 - Calculates subtotals for each meal and an overall calorie total.
 - Calculates protein, carbohydrate, and fat totals.
 - Supports swipe-to-delete functionality.
@@ -73,11 +76,12 @@ The goal of this project is to provide a simple, user-friendly application that 
 ### Weight Tracker
 
 - Displays the user's current weight and personal weight goal.
-- Allows users to record new weight measurements.
+- Allows users to record new weight measurements and update an existing measurement for the same calendar day.
 - Supports historical weight logging using `DatePicker`.
 - Prevents users from selecting future measurement dates.
 - Validates weight measurements before saving.
-- Displays the five most recent weight measurements.
+- Displays the five most recent weight measurements by default, with Show All and Show Less controls.
+- Displays calendar dates without unnecessary timestamps.
 - Allows users to delete saved weight measurements.
 - Automatically saves and loads weight measurements for each user.
 
@@ -86,7 +90,9 @@ The goal of this project is to provide a simple, user-friendly application that 
 - Integrates progress tracking directly into the Weight Tracker and Dashboard.
 - Uses **Swift Charts** to visualize weight and calorie data.
 - Displays weight progress using `LineMark` and `PointMark`.
-- Includes numerical annotations for weight measurements.
+- Includes numerical annotations for weight measurements and labeled date and weight axes.
+- Uses daily date labels in Week view and seven-day spacing in Month view.
+- Automatically scales the weight axis to the recorded values without requiring zero.
 - Provides Week (7-day) and Month (30-day) filtering for weight progress.
 - Calculates weight gained or lost during the selected period.
 - Displays calorie totals by meal using `BarMark`.
@@ -101,7 +107,7 @@ The goal of this project is to provide a simple, user-friendly application that 
 - Validates goal inputs before saving.
 - Automatically saves personalized goals for each account.
 - Synchronizes updated goals with Dashboard and Weight Tracker.
-- Provides centralized logout functionality.
+- Provides centralized logout functionality with a fully tappable logout row.
 
 ### Per-User Data Persistence
 
@@ -113,6 +119,13 @@ The goal of this project is to provide a simple, user-friendly application that 
 - Clears the previous user's in-memory data when switching accounts.
 - Preserves locally saved data between application sessions.
 - Uses the same local persistence approach practiced in CPSC 411 Movie Lab 7.
+
+### Appearance and Usability
+
+- Uses a consistent Emerald Green theme across all seven screens.
+- Automatically adapts to the system Light or Dark Mode using `@Environment(\.colorScheme)`.
+- Uses adaptive card and text colors, consistent spacing, and styled controls.
+- Includes meaningful slide-and-fade transitions between login and the main application.
 
 ## USDA API Integration
 
@@ -135,7 +148,7 @@ The API key is configured locally using an Xcode configuration file and is not i
 1. Clone or download the MacroTrack repository.
 2. Open the project in Xcode.
 3. Obtain a free API key from USDA FoodData Central.
-4. Configure the API key using the local `config.xcconfig` file.
+4. Create or update the local `config.xcconfig` file with `USDA_API_KEY = YOUR_API_KEY`. Ensure the project build configuration uses this file and exposes `USDA_API_KEY` through the app Info.plist, as expected by `FoodAPIService`. Do not commit the real key.
 5. Select an available iPhone Simulator.
 6. Build and run the application using Cmd + R.
 7. Register a local account or log in.
@@ -147,42 +160,72 @@ The API key is configured locally using an Xcode configuration file and is not i
 
 ## Screenshots
 
-### Main Application Screens
+MacroTrack supports both Light and Dark Mode and automatically adapts to the device's system appearance.
 
-The following screenshots show MacroTrack's login system, Dashboard, Food Search, Food Detail Sheet, and Food Log.
+### Login and Registration
 
-| Login | Dashboard | Food Search |
-|:---:|:---:|:---:|
-| ![Login](Screenshots/Login.png) | ![Dashboard](Screenshots/Dashboard.png) | ![Food Search](Screenshots/FoodSearch.png) |
-
-| Food Detail Sheet | Food Log |
+| Light Mode | Dark Mode |
 |:---:|:---:|
-| ![Food Detail Sheet](Screenshots/DetailSheet.png) | ![Food Log](Screenshots/FoodLog.png) |
+| ![Login Light](Screenshots/Login.png) | ![Login Dark](Screenshots/LoginDark.png) |
 
-### Weight Tracking and Settings
+### Dashboard
 
-The Weight Tracker combines weight logging, historical measurements, and progress visualization. Settings allows users to manage their personal goals and account preferences.
-
-| Weight Tracker | Settings |
+| Light Mode | Dark Mode |
 |:---:|:---:|
-| ![Weight Tracker](Screenshots/WeightTracker.png) | ![Settings](Screenshots/Settings.png) |
+| ![Dashboard Light](Screenshots/Dashboard.png) | ![Dashboard Dark](Screenshots/DashboardDark.png) |
+
+### Food Search
+
+| Light Mode | Dark Mode |
+|:---:|:---:|
+| ![Food Search Light](Screenshots/FoodSearch.png) | ![Food Search Dark](Screenshots/FoodSearchDark.png) |
+
+### Food Detail Sheet
+
+| Light Mode | Dark Mode |
+|:---:|:---:|
+| ![Food Detail Light](Screenshots/DetailSheet.png) | ![Food Detail Dark](Screenshots/DetailSheetDark.png) |
+
+### Food Log
+
+| Light Mode | Dark Mode |
+|:---:|:---:|
+| ![Food Log Light](Screenshots/FoodLog.png) | ![Food Log Dark](Screenshots/FoodLogDark.png) |
+
+### Weight Tracker
+
+| Light Mode | Dark Mode |
+|:---:|:---:|
+| ![Weight Tracker Light](Screenshots/WeightTracker.png) | ![Weight Tracker Dark](Screenshots/WeightTrackerDark.png) |
+
+### Settings
+
+| Light Mode | Dark Mode |
+|:---:|:---:|
+| ![Settings Light](Screenshots/Settings.png) | ![Settings Dark](Screenshots/SettingsDark.png) |
+
+### Interactive Weight Progress
+
+| Weekly Progress | Monthly Progress |
+|:---:|:---:|
+| ![Weekly Progress](Screenshots/WeightWeek.png) | ![Monthly Progress](Screenshots/WeightMonth.png) |
+
+The weight progress chart supports Week and Month filtering, dynamic weight axis scaling, and automatic updates when weight measurements change.
 
 ### USDA Food Search Integration
-
-The following screenshots demonstrate successful searches using the USDA FoodData Central API.
 
 | Apple Search | Captain Crunch Search |
 |:---:|:---:|
 | ![Apple Search](Screenshots/FoodSearchApple.png) | ![Captain Crunch Search](Screenshots/FoodSearchCaptainCrunch.png) |
 
-These examples demonstrate that MacroTrack can retrieve and display real nutritional information from different food searches.
+These examples demonstrate MacroTrack's ability to retrieve and display real nutritional information using the USDA FoodData Central API.
+
 
 ## Project Structure
 
 ```text
 MacroTrack/
 ├── Models/
-│   ├── Food.swift
 │   ├── FoodEntry.swift
 │   ├── UserAccount.swift
 │   ├── USDAFood.swift
@@ -202,7 +245,6 @@ MacroTrack/
 │   ├── FoodSearchView.swift
 │   ├── FoodLogView.swift
 │   ├── LoginView.swift
-│   ├── ProgressScreen.swift
 │   ├── SettingsView.swift
 │   └── WeightView.swift
 │
@@ -237,6 +279,16 @@ These ViewModels are passed to child views using `@ObservedObject`, allowing mul
 ![MacroTrack Application Architecture](Screenshots/Architecture.png)
 
 This architecture allows changes made in one screen to automatically update other screens that observe the same ViewModel.
+
+## Swift Data Structures and Types
+
+| Type | Example | Purpose |
+|---|---|---|
+| Array | `[FoodEntry]`, `[WeightEntry]`, `[USDAFood]` | Stores collections of application data. |
+| Struct | `FoodEntry`, `WeightEntry`, `UserAccount`, `USDAFood` | Represents application data models. |
+| Class | ViewModels and `FoodAPIService` | Manages shared state and application logic. |
+| Optional | Calorie goal, weight goal, USDA nutrient values | Represents values that may be unavailable. |
+| Tuple | `let (data, response) = try await URLSession.shared.data(for: request)` | Receives and separates downloaded data and the network response. |
 
 ## Technologies
 
@@ -329,42 +381,56 @@ This architecture allows changes made in one screen to automatically update othe
 - Added dynamic remaining and excess calorie calculations.
 - Improved UI consistency and code readability using MARK sections.
 
-### Sprint 6 — Finalization and Testing (Upcoming)
+### Sprint 6 — Finalization and Testing
 
-- Improve Light and Dark Mode compatibility.
-- Perform final functionality and persistence testing.
-- Review input validation and empty states.
-- Improve application-wide UI consistency.
-- Organize and clean up Swift source files.
-- Review unused files and imports.
-- Update final application screenshots.
-- Complete project documentation.
-- Prepare the final application demonstration and submission.
+- Finalized the Emerald Green theme and adaptive appearance across seven screens.
+- Improved code organization, comments, and MARK sections.
+- Removed unused code and imports.
+- Added expandable weight history and same-day weight updates.
+- Improved chart axis labels, date spacing, and weight axis scaling.
+- Added individual food macronutrients to the Food Log.
+- Fixed the logout button tappable area.
+- Completed systematic manual testing, account separation checks, and relaunch persistence verification.
+- Reviewed the official project technical requirements.
+
+## Testing and Verification
+
+Manual functionality testing was performed using the Xcode iPhone Simulator. The following checks passed before the final weight chart refinements:
+
+| Category | Result |
+|---|---:|
+| Account management | 7/7 |
+| USDA API and Food Search | 7/7 |
+| Food Logging and Dashboard | 11/11 |
+| Weight Tracking and Charts | 10/10 |
+| Settings and Personalized Goals | 9/9 |
+| Final manual verification | 6/6 |
+| **Total** | **50/50** |
+
+Additional manual checks verified independent data across four local accounts, persistence after app relaunch, readable Light and Dark Mode layouts, and successful same-day weight updates after removing legacy duplicate measurements. Weekly and monthly chart formatting and weight change calculations were also checked after the chart refinements.
+
+The logout button hit area and weight chart readability issues were identified during testing, corrected, and retested. Automated XCTest tests were not performed; they are optional under the course project specification. Network failure handling is implemented but was not included in the reported manual test results.
 
 ## Known Limitations
 
 - Application data is stored locally rather than synchronized through a cloud database.
-- User accounts are local to the application and do not use a remote authentication service.
-- Food entries do not currently store dates, so nutritional totals represent all currently logged foods rather than individual daily records.
+- User accounts use local authentication, and passwords are stored without hashing. This is an educational prototype, not production-ready authentication.
+- Food entries do not currently store dates, so nutrition totals represent all currently logged foods rather than individual daily records.
+- Logged food entries cannot currently be edited directly; users can delete and re-add them.
 - USDA food searches require an internet connection and a valid API key.
+- Previously saved duplicate weight measurements may require manual removal; new entries update an existing measurement for the same calendar day.
 - Weight chart annotations may overlap when measurements are recorded close together.
-- Dark Mode compatibility and final regression testing are still being completed.
 
-## Next Steps
+## Future Improvements
 
-1. **Improve Light/Dark Mode:** Ensure all screens remain readable in both appearances.
-2. **Code Cleanup:** Improve code organization and remove unused code.
-3. **Final Testing:** Verify persistent storage, navigation, calculations, and application behavior.
-4. **UI Improvements:** Review spacing, colors, and visual consistency.
-5. **Documentation:** Update application screenshots and finalize project documentation.
-6. **Final Submission:** Review project requirements and prepare the application demonstration.
+- Add food entry editing and historical daily nutrition tracking.
+- Improve local credential storage and explore secure authentication.
+- Explore cloud synchronization and additional chart interactions.
 
 ## Project Status
 
-**Feature Development Complete — Entering Sprint 6: Finalization and Testing**  
+**Core Development and Manual Testing Complete — Final Documentation and Presentation Preparation**
 
-The USDA FoodData Central API integration, Food Detail Sheet, dynamic Food Log, Dashboard, Weight Tracker, and Settings functionality have been implemented.
+MacroTrack supports local registration, login, real USDA food searches, serving-based nutritional calculations, meal logging, personalized goals, daily weight logging, interactive weight progress filtering, calorie comparison charts, and separate persistent data for different local accounts.
 
-MacroTrack supports local registration, login, personalized weight and calorie goals, historical weight logging, progress visualization, and separate persistent data for different user accounts.
-
-The remaining work focuses on Light and Dark Mode improvements, code cleanup, final functionality testing, documentation, and final project submission.
+The remaining tasks are to finalize screenshots and the architecture diagram, verify the final build, complete the Sprint 6 pull request, and prepare the final presentation and live demonstration.
