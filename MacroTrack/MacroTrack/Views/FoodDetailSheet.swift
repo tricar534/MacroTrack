@@ -181,6 +181,93 @@ struct FoodDetailSheet: View {
                     .background(Color(.secondarySystemGroupedBackground))
                     .cornerRadius(15)
 
+                    // MARK: - Calculated Nutrition Card
+
+                    VStack(alignment: .leading, spacing: 15) {
+
+                        Text("Calculated Nutrition")
+                            .font(.headline)
+
+                        // Display calculated nutrition for the selected portion
+                        if let grams = totalGrams,
+                           let calories = food.caloriesPer100g,
+                           let protein = food.proteinPer100g,
+                           let carbs = food.carbsPer100g,
+                           let fat = food.fatPer100g {
+
+                            // Display total weight
+                            Text("Total Weight: \(grams, specifier: "%.1f") g")
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+
+                            // Display total calories
+                            Text("\(calories * grams / 100, specifier: "%.0f") cal")
+                                .font(.largeTitle)
+                                .bold()
+
+                            Divider()
+
+                            // Display macronutrients horizontally
+                            HStack(spacing: 12) {
+
+                                // Protein
+                                VStack(alignment: .leading, spacing: 5) {
+
+                                    Text("Protein")
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+
+                                    Text("\(protein * grams / 100, specifier: "%.1f") g")
+                                        .bold()
+                                }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+
+                                // Carbs
+                                VStack(alignment: .leading, spacing: 5) {
+
+                                    Text("Carbs")
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+
+                                    Text("\(carbs * grams / 100, specifier: "%.1f") g")
+                                        .bold()
+                                }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+
+                                // Fat
+                                VStack(alignment: .leading, spacing: 5) {
+
+                                    Text("Fat")
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+
+                                    Text("\(fat * grams / 100, specifier: "%.1f") g")
+                                        .bold()
+                                }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+
+                            } // End macronutrient HStack
+
+                        } else {
+
+                            Text("Enter a valid quantity. Nutrition information must be available.")
+                                .foregroundStyle(.secondary)
+                        }
+
+                    } // End nutrition card
+                    .padding()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color(.secondarySystemGroupedBackground))
+                    .cornerRadius(15)
+                    
+                    // MARK: - Nutrition Data Source
+
+                    Label("Nutrition values provided by USDA",
+                          systemImage: "info.circle")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity)
+                    
                     // MARK: - Add Food Button
 
                     Button {
