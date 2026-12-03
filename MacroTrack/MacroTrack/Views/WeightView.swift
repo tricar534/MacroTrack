@@ -59,9 +59,13 @@ struct WeightView: View {
                 
             VStack(spacing: 20) {
                 
+                // MARK: - Page Heading
+                
                 Text("Weight Tracker")
                     .font(.largeTitle)
                     .bold()
+                
+                // MARK: - Weight Summary Cards
                 
                 HStack (spacing: 15) {
 
@@ -118,7 +122,7 @@ struct WeightView: View {
                     .cornerRadius(15)
                 }
                 
-                // Weight input
+                // MARK: - Log Weight Card
                 VStack{
                     
                     Text("Log weight")
@@ -186,8 +190,8 @@ struct WeightView: View {
                     }
                     .pickerStyle(.segmented)
                     
-                    // Weight Change card
-                    // Display weight change
+                    // MARK: - Weight Change
+                    
                     VStack(spacing: 5) {
                         
                         Text("Weight Change")
@@ -213,6 +217,8 @@ struct WeightView: View {
                     .frame(maxWidth: .infinity, alignment: .center)
                     
                     
+                    // MARK: - Weight Progress Chart
+
                     // Check if there are measurements within the selected period
                     if weightViewModel.filteredWeightEntries(period: selectedPeriod).isEmpty {
                         
@@ -263,7 +269,7 @@ struct WeightView: View {
                 .background(Color(.secondarySystemGroupedBackground))
                 .cornerRadius(15)
                 
-                // Weight History
+                // MARK: - Weight History
                 Text("Weight History")
                     .font(.headline)
 
@@ -276,7 +282,8 @@ struct WeightView: View {
 
                 } else {
 
-                    // Display only the five most recently added weights
+                    // Display five recent measurements by default
+                    // Display all measurements when showAllWeights is true
                     ForEach(
                         Array(weightViewModel.weightEntries.reversed()
                             .prefix(showAllWeights ? weightViewModel.weightEntries.count : 5))
@@ -312,19 +319,25 @@ struct WeightView: View {
                         .cornerRadius(15)
                     }
                     
+                    /// MARK: - Expandable Weight History
+                    
                     // Only display the button if more than five entries exist
                     if weightViewModel.weightEntries.count > 5 {
 
                         Button {
 
+                            // Switch between showing five entries and all entries
                             showAllWeights.toggle()
 
                         } label: {
 
+                            // Update the button text based on the current state
                             Text(showAllWeights ? "Show Less" : "Show All")
                                 .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.borderedProminent)
+
+                        // Match the application's green button styling
                         .tint(Color(red: 0.18, green: 0.45, blue: 0.32))
                     }
                     
@@ -340,6 +353,8 @@ struct WeightView: View {
 } // End body
 
 } // End WeightView
+
+// MARK: - Preview
 
 #Preview {
     // Create a temporary ViewModel for the Xcode preview
