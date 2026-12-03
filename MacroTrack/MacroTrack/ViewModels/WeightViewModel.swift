@@ -53,30 +53,36 @@ class WeightViewModel: ObservableObject {
     
     // MARK: - Weight Management
     
-    // Add a weight measurement using the selected date
+    // Add or update a weight measurement
     func addWeight(_ weight: Double, date: Date) {
         
-        // Create a new weight entry
-        let newEntry = WeightEntry(
+        // Check if a measurement already exists for the selected day
+        for index in weightEntries.indices {
             
-            date: date,
-            weight: weight
-            
-        )
-        
-        // Add the entry to weight history
-        weightEntries.append(newEntry)
-        
-        // Sort measurements from oldest to newest
-        weightEntries.sort { firstEntry, secondEntry in
-            
-            firstEntry.date < secondEntry.date
-            
+            if Calendar.current.isDate(weightEntries[index].date, inSameDayAs: date) {
+                
+                // Update the existing weight
+                weightEntries[index].weight = weight
+                
+                // Save the updated measurements
+                saveWeightEntries()
+                
+                return
+            }
         }
         
-        // Save the updated history
-        saveWeightEntries()
+        // Create a new measurement if the date does not exist
+        let entry = WeightEntry(date: date, weight: weight)
         
+        weightEntries.append(entry)
+        
+        // Sort measurements by date
+        weightEntries.sort { first, second in
+            first.date < second.date
+        }
+        
+        // Save measurements
+        saveWeightEntries()
     }
     
     // Delete a specific weight measurement

@@ -234,7 +234,7 @@ struct WeightView: View {
                                 
                                 // Connect weight measurements using a line
                                 LineMark(
-                                    x: .value("Date", entry.date),
+                                    x: .value("Date", entry.date, unit: .day),
                                     y: .value("Weight", entry.weight)
                                 )
                                 .foregroundStyle(
@@ -245,7 +245,7 @@ struct WeightView: View {
                                 
                                 // Display a dot for each weight measurement
                                 PointMark(
-                                    x: .value("Date", entry.date),
+                                    x: .value("Date", entry.date, unit: .day),
                                     y: .value("Weight", entry.weight)
                                 )
                                 .foregroundStyle(
@@ -261,8 +261,25 @@ struct WeightView: View {
                                         .foregroundStyle(.primary)
                                 }
                             }
+                            
+                            // Display calendar dates without timestamps
+                            .chartXAxis {
+                                AxisMarks(values: .stride(by: .day)) {
+                                    AxisGridLine()
+                                    AxisTick()
+                                    AxisValueLabel(format: .dateTime.month(.abbreviated).day())
+                                }
+                            }
+                            
+                            // Label the weight axis
+                            .chartYAxisLabel("Weight (lbs)")
+                            
+                            // Label the date axis
+                            .chartXAxisLabel("Date")
+                            
                             .frame(height: 220)
                         }
+                        
                     } // End Weight Progress Card
                     .padding()
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -297,7 +314,7 @@ struct WeightView: View {
                                     Text("\(entry.weight, specifier: "%.1f") lbs")
                                         .font(.headline)
                                     
-                                    Text(entry.date, format: .dateTime.month(.abbreviated).day().year().hour().minute())
+                                    Text(entry.date, format: .dateTime.month(.abbreviated).day().year())
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                 }
