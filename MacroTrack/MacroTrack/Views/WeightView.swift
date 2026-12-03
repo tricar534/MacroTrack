@@ -25,6 +25,9 @@ struct WeightView: View {
     
     // Track the selected time period for the weight chart
     @State private var selectedPeriod = "Week"
+    
+    // Control whether all weight entries are displayed
+    @State private var showAllWeights = false
 
     // Available time periods
     let periods = ["Week", "Month"]
@@ -275,7 +278,8 @@ struct WeightView: View {
 
                     // Display only the five most recently added weights
                     ForEach(
-                        Array(weightViewModel.weightEntries.reversed().prefix(5))
+                        Array(weightViewModel.weightEntries.reversed()
+                            .prefix(showAllWeights ? weightViewModel.weightEntries.count : 5))
                     ) { entry in
 
                         HStack {
@@ -307,6 +311,23 @@ struct WeightView: View {
                         .background(Color(.secondarySystemGroupedBackground))
                         .cornerRadius(15)
                     }
+                    
+                    // Only display the button if more than five entries exist
+                    if weightViewModel.weightEntries.count > 5 {
+
+                        Button {
+
+                            showAllWeights.toggle()
+
+                        } label: {
+
+                            Text(showAllWeights ? "Show Less" : "Show All")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .tint(Color(red: 0.18, green: 0.45, blue: 0.32))
+                    }
+                    
                 }
 
             } // End main VStack
