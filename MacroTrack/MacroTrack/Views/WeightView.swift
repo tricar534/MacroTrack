@@ -9,6 +9,11 @@ import Charts
 
 struct WeightView: View {
     
+    // MARK: - Properties
+
+    // Detect the current system appearance
+    @Environment(\.colorScheme) var colorScheme
+    
     // Access the shared WeightViewModel from ContentView
     @ObservedObject var weightViewModel: WeightViewModel
 
@@ -24,8 +29,31 @@ struct WeightView: View {
     // Available time periods
     let periods = ["Week", "Month"]
     
+    // MARK: - User Interface
+
     var body: some View {
-        ScrollView{
+
+        ZStack {
+
+            // MARK: - Background
+
+            LinearGradient(
+                colors: colorScheme == .dark
+                ? [
+                    Color(red: 0.06, green: 0.12, blue: 0.10),
+                    Color(red: 0.12, green: 0.22, blue: 0.17)
+                ]
+                : [
+                    Color(red: 0.78, green: 0.90, blue: 0.87),
+                    Color(red: 0.96, green: 0.98, blue: 0.97)
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .ignoresSafeArea()
+
+            ScrollView {
+                
             VStack(spacing: 20) {
                 
                 Text("Weight Tracker")
@@ -57,7 +85,7 @@ struct WeightView: View {
                     }
                     .frame(maxWidth: .infinity)
                     .padding()
-                    .background(Color.green.opacity(0.1))
+                    .background(Color(.secondarySystemGroupedBackground))
                     .cornerRadius(12)
                     
                     // Goal Weight
@@ -83,7 +111,7 @@ struct WeightView: View {
                     }
                     .frame(maxWidth: .infinity)
                     .padding()
-                    .background(Color.green.opacity(0.1))
+                    .background(Color(.secondarySystemGroupedBackground))
                     .cornerRadius(12)
                 }
                 
@@ -130,7 +158,7 @@ struct WeightView: View {
                 }
                 .frame(maxWidth: .infinity)
                 .padding()
-                .background(Color.green.opacity(0.1))
+                .background(Color(.secondarySystemGroupedBackground))
                 .cornerRadius(12)
                 
                 // Weight Progress section
@@ -173,7 +201,7 @@ struct WeightView: View {
                 // Match the existing weight card design
                 .frame(maxWidth: .infinity)
                 .padding()
-                .background(Color.green.opacity(0.1))
+                .background(Color(.secondarySystemGroupedBackground))
                 .cornerRadius(12)
                 
                 // Check if there are measurements within the selected period
@@ -256,17 +284,21 @@ struct WeightView: View {
                             .buttonStyle(.plain)
                         }
                         .padding()
-                        .background(Color.green.opacity(0.1))
+                        .background(Color(.secondarySystemGroupedBackground))
                         .cornerRadius(12)
                     }
                 }
 
-            }
+            } // End main VStack
             .padding()
-        }
-        
-    }
-}
+
+        } // End ScrollView
+
+    } // End ZStack
+
+} // End body
+
+} // End WeightView
 
 #Preview {
     // Create a temporary ViewModel for the Xcode preview
