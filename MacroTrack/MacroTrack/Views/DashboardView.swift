@@ -44,12 +44,12 @@ struct DashboardView: View {
                 LinearGradient(
                     colors: colorScheme == .dark
                     ? [
-                        Color(red: 0.06, green: 0.09, blue: 0.16),
-                        Color(red: 0.15, green: 0.21, blue: 0.31)
+                        Color(red: 0.06, green: 0.12, blue: 0.10),
+                        Color(red: 0.12, green: 0.22, blue: 0.17)
                     ]
                     : [
-                        Color(red: 0.78, green: 0.90, blue: 0.87),
-                        Color(red: 0.96, green: 0.98, blue: 0.97)
+                        Color(red: 0.44, green: 0.74, blue: 0.57),
+                        Color(red: 0.77, green: 0.91, blue: 0.82)
                     ],
                     startPoint: .top,
                     endPoint: .bottom
@@ -119,7 +119,7 @@ struct DashboardView: View {
                         } // End Daily Calories VStack
                         .padding()
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(.white)
+                        .background(Color(.secondarySystemGroupedBackground))
                         .cornerRadius(15)
                         
                         // MARK: - Macro Cards
@@ -139,7 +139,7 @@ struct DashboardView: View {
                             }
                             .padding()
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(.white)
+                            .background(Color(.secondarySystemGroupedBackground))
                             .cornerRadius(15)
                             
                             
@@ -155,7 +155,7 @@ struct DashboardView: View {
                             }
                             .padding()
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(.white)
+                            .background(Color(.secondarySystemGroupedBackground))
                             .cornerRadius(15)
                             
                             
@@ -172,7 +172,7 @@ struct DashboardView: View {
                             }
                             .padding()
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(.white)
+                            .background(Color(.secondarySystemGroupedBackground))
                             .cornerRadius(15)
                             
                         }
@@ -192,9 +192,15 @@ struct DashboardView: View {
                                     x: .value("Meal", meal),
                                     y: .value("Calories", foodLogViewModel.caloriesForMeal(meal))
                                 )
+                                
                                 // Match the existing MacroTrack green color
-                                .foregroundStyle(Color(red: 0.18, green: 0.45, blue: 0.32))
-
+                                // Adaptive for dark mode
+                                .foregroundStyle(
+                                    colorScheme == .dark
+                                    ? Color(red: 0.38, green: 0.60, blue: 0.51)
+                                    : Color(red: 0.18, green: 0.45, blue: 0.32)
+                                )
+                                
                                 // Display the calorie total above each bar
                                 .annotation(position: .top) {
                                     Text(String(format: "%.0f",
@@ -208,7 +214,7 @@ struct DashboardView: View {
                         // Match the existing Dashboard card design
                         .padding()
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(.white)
+                        .background(Color(.secondarySystemGroupedBackground))
                         .cornerRadius(15)
                         
                         // MARK: - Recent Food Card
@@ -267,7 +273,7 @@ struct DashboardView: View {
                         }
                         .padding()
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(.white)
+                        .background(Color(.secondarySystemGroupedBackground))
                         .cornerRadius(15)
                         
                     }

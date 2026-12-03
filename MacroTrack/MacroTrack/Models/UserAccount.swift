@@ -8,12 +8,15 @@ import Foundation
 
 // Represents a local user account
 struct UserAccount: Codable, Identifiable, Equatable {
-
+    
+    // MARK: - Account Properties
+    
     // Unique ID for each user
     var id = UUID()
-
-    // User login information
+    
+    // Registered username
     let username: String
+    
+    // Password used for local account authentication
     let password: String
 }
-
