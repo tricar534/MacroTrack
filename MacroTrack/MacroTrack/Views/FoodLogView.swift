@@ -4,11 +4,15 @@
 //
 //  Created by Tristan carreon on 10/21/26.
 //
-
 import SwiftUI
 struct FoodLogView: View {
     
-    // Connect to shared Food Log ViewModel: Gives food log access to entries through detail sheet
+    // MARK: - Properties
+
+    // Detect the current system appearance
+    @Environment(\.colorScheme) var colorScheme
+
+    // Connect to shared Food Log ViewModel
     @ObservedObject var foodLogViewModel: FoodLogViewModel
         
     var body: some View {
@@ -17,9 +21,16 @@ struct FoodLogView: View {
         NavigationStack {
             
             ZStack {
-                // Background gradient
+                
+                // MARK: - Background
+
                 LinearGradient(
-                    colors: [
+                    colors: colorScheme == .dark
+                    ? [
+                        Color(red: 0.06, green: 0.12, blue: 0.10),
+                        Color(red: 0.12, green: 0.22, blue: 0.17)
+                    ]
+                    : [
                         Color(red: 0.78, green: 0.90, blue: 0.87),
                         Color(red: 0.96, green: 0.98, blue: 0.97)
                     ],
@@ -32,17 +43,68 @@ struct FoodLogView: View {
                 // Food log list
                 List {
 
-                    // Daily summary
-                    HStack {
-                        Text("Today")
+                    // MARK: - Nutrition Summary
+
+                    VStack(alignment: .leading, spacing: 15) {
+
+                        Text("Nutrition Summary")
+                            .font(.headline)
+
+                        // Display total calories from logged foods
+                        Text("\(foodLogViewModel.totalCalories, specifier: "%.0f") cal")
+                            .font(.largeTitle)
                             .bold()
-                        
-                        Spacer()
-                        
-                        Text("\(foodLogViewModel.totalCalories, specifier: "%.0f") calories logged")
-                            .font(.subheadline)
-                    }
+
+                        Divider()
+
+                        // Display macronutrients horizontally
+                        HStack(spacing: 12) {
+
+                            // Protein
+                            VStack(alignment: .leading, spacing: 5) {
+
+                                Text("Protein")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+
+                                Text("\(foodLogViewModel.totalProtein, specifier: "%.0f") g")
+                                    .bold()
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+
+                            // Carbs
+                            VStack(alignment: .leading, spacing: 5) {
+
+                                Text("Carbs")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+
+                                Text("\(foodLogViewModel.totalCarbs, specifier: "%.0f") g")
+                                    .bold()
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+
+                            // Fat
+                            VStack(alignment: .leading, spacing: 5) {
+
+                                Text("Fat")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+
+                                Text("\(foodLogViewModel.totalFat, specifier: "%.0f") g")
+                                    .bold()
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+
+                    } // End nutrition summary
+                    .padding()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color(.secondarySystemGroupedBackground))
+                    .cornerRadius(15)
                     .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
+                    .listRowSeparator(.hidden)
 
                     // Breakfast section
                     Section {
